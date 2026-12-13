@@ -40,25 +40,30 @@ Nach Ablauf der Zeit oder bei Erreichen des Textendes erstellt **tipptrainer.eu*
 Das Projekt verzichtet bewusst auf komplexe Frameworks oder serverseitige Abhängigkeiten und setzt auf **natives HTML5**, **Vanilla JavaScript (ES6)** und **Tailwind CSS v4**:
 
 ```text
-├── index.html                   # Hauptanwendung (SPA: Setup, Testbereich, Auswertung)
-├── appinfos.html                # Funktionsübersicht & Programmbeschreibung für Nutzer
-├── impressum-datenschutz.html   # Impressum & Datenschutzerklärung
-├── config.js                    # Zentrale Konfiguration (Version, Vorlagenliste, Header/Footer)
-├── evaluation.js                # Reine Auswertungslogik (QWERTZ-Zählung, Band-DP, Union-Find)
-├── app.js                       # UI- & Event-Engine (Timer, Anti-Cheat, Highlighter, DOM)
-├── test.js                      # Unit-Tests für evaluation.js (ausführbar via: node test.js)
-├── logo.svg                     # Vektor-Logo der Anwendung
-├── input.css                    # Tailwind-Eingabe-CSS & Custom-Regeln (inkl. @media print)
-├── style.css                    # Kompiliertes Stylesheet für den Produktiveinsatz
-├── templates/                   # 46 integrierte .txt-Übungs- und Prüfungsvorlagen
-└── sitemap.xml                  # Sitemap für Suchmaschinen
+├── public/                          # ⇦ Webroot: nur dieser Ordner wird auf den Webserver hochgeladen
+│   ├── index.html                   # Hauptanwendung (SPA: Setup, Testbereich, Auswertung)
+│   ├── appinfos.html                # Funktionsübersicht, Programmbeschreibung & manuelle Update-Prüfung
+│   ├── impressum-datenschutz.html   # Impressum & Datenschutzerklärung
+│   ├── config.js                    # Zentrale Konfiguration (Version, Impressum, Vorlagenliste, Header/Footer)
+│   ├── evaluation.js                # Reine Auswertungslogik (QWERTZ-Zählung, Band-DP, Union-Find)
+│   ├── app.js                       # UI- & Event-Engine (Timer, Anti-Cheat, Highlighter, DOM)
+│   ├── style.css                    # Kompiliertes Stylesheet für den Produktiveinsatz
+│   ├── logo.svg                     # Vektor-Logo der Anwendung
+│   ├── favicon-*.png                # Favicons
+│   ├── templates/                   # 46 integrierte .txt-Übungs- und Prüfungsvorlagen
+│   ├── robots.txt
+│   └── sitemap.xml                  # Sitemap für Suchmaschinen
+├── input.css                        # Tailwind-Eingabe-CSS & Custom-Regeln (inkl. @media print)
+├── test.js                          # Unit-Tests für evaluation.js (ausführbar via: node test.js)
+├── AGENTS.md / CLAUDE.md            # Projektregeln für KI-Assistenten
+├── README.md
+└── LICENSE
 ```
-
 ---
 
 ## ⚙️ Zentrale Konfiguration (`config.js`)
 
-Alle standort- und projektspezifischen Einstellungen werden zentral in einer einzigen Datei – der **`config.js`** – verwaltet. Dadurch müssen die HTML-Dateien bei eigener Bereitstellung oder Updates nicht manuell durchsucht und angepasst werden:
+Alle standort- und projektspezifischen Einstellungen werden zentral in einer einzigen Datei – der **`public/config.js`** – verwaltet. Dadurch müssen die HTML-Dateien bei eigener Bereitstellung oder Updates nicht manuell durchsucht und angepasst werden:
 
 * **Anwendungs-Metadaten & Update-Prüfung:**
   * `APP_NAME`: Name der Anwendung (Standard: `"tipptrainer.eu"`).
@@ -88,21 +93,25 @@ Da es sich um eine rein statische Webanwendung handelt, wird keine Datenbank und
    cd tipptrainer.eu
    ```
 2. **Lokal starten:**
-   * Die Datei `index.html` kann für den Modus *„Eigene Datei hochladen"* direkt im Browser geöffnet werden.
+   * Die Datei `public/index.html` kann für den Modus *„Eigene Datei hochladen"* direkt im Browser geöffnet werden.
    * Um auch die integrierten Vorlagen aus dem Ordner `templates/` per `fetch()` zu laden, empfiehlt sich ein lokaler Webserver (da Browser lokale `file://`-Anfragen aus Sicherheitsgründen blockieren), z. B.:
      ```bash
      # Mit Python:
-     python -m http.server 8080
+     python -m http.server 8080 --directory public
      # Oder mit Node.js (npx):
-     npx serve .
+     npx serve public
      ```
-   * Anschließend im Browser `http://localhost:8080` aufrufen.
+   * Anschließend im Browser die angezeigte Adresse aufrufen (bei Python: `http://localhost:8080`).
 3. **Design anpassen (optional):**
-   * Die fertig kompilierte `style.css` liegt im Repository – für den Betrieb ist kein Build-Schritt nötig.
+   * Die fertig kompilierte `public/style.css` liegt im Repository – für den Betrieb ist kein Build-Schritt nötig.
    * Wer Tailwind-Klassen im HTML/JS oder Regeln in `input.css` ändert, kompiliert `style.css` mit der eigenständigen [Tailwind-CLI](https://github.com/tailwindlabs/tailwindcss/releases) (v4.3.5, z. B. `tailwindcss-windows-x64.exe`) neu – ganz ohne Node.js/npm:
      ```bash
-     tailwindcss-windows-x64.exe -i ./input.css -o ./style.css --watch --minify
+     tailwindcss-windows-x64.exe -i ./input.css -o ./public/style.css --watch --minify
      ```
+4. **Auf eigenem Webspace bereitstellen:**
+   * In `public/config.js` die eigenen Impressumsdaten (`IMPRESSUM`) eintragen.
+   * Den **Inhalt** des Ordners `public/` (nicht den Ordner selbst und keine anderen Projektdateien) per FTP/SFTP in das Hauptverzeichnis der Domain hochladen.
+   * Hinweis für Updates von Versionen vor 1.2.0: Die Dateien lagen bisher direkt im Projekt-Hauptordner. Wer per `git pull` direkt aus dem Repository ausliefert, muss das Webroot des Servers auf `public/` umstellen.
 
 ---
 

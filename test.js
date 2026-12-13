@@ -9,7 +9,7 @@ const {
     calculateTotalStrokes,
     calculatePrefixDiff,
     evaluate
-} = require('./evaluation.js');
+} = require('./public/evaluation.js');
 
 let passed = 0;
 

@@ -7,10 +7,10 @@ Sprache im Projekt: Deutsch (UI-Texte, Code-Kommentare, Commit-Messages, Doku).
 ## Befehle
 
 - **Unit-Tests:** `node test.js` (kein Framework; testet `evaluation.js` direkt)
-- **Lokaler Server:** `npx serve .` (oder jede andere statische Auslieferung; kein Build nötig)
+- **Lokaler Server:** `npx serve public` (Webroot ist `public/`; die Favicons werden absolut über `/favicon-…` eingebunden)
 - **Tailwind kompilieren** (Tailwind-CLI als eigenständige Programmdatei v4.3.5, liegt außerhalb des Repos in `..\_dev\`; kein npm/`package.json`, da `npm install` auf dem Google-Drive-Laufwerk G: mit `EBADF` scheitert):
-  - Einmalig: `../_dev/tailwindcss-windows-x64.exe -i ./input.css -o ./style.css --minify`
-  - Dauerhaft (so arbeitet der Nutzer): `..\_dev\tailwindcss-windows-x64.exe -i ./input.css -o ./style.css --watch --minify`
+  - Einmalig: `../_dev/tailwindcss-windows-x64.exe -i ./input.css -o ./public/style.css --minify`
+  - Dauerhaft (so arbeitet der Nutzer): `..\_dev\tailwindcss-windows-x64.exe -i ./input.css -o ./public/style.css --watch --minify`
   - `style.css` nie von Hand editieren, sondern `input.css` bzw. HTML/JS ändern und neu kompilieren. Nach Änderungen an Tailwind-Klassen selbst einmalig kompilieren (ein laufender `--watch` des Nutzers schadet dabei nicht).
 
 ## 1. Grundprinzipien & Tech-Stack
@@ -20,17 +20,23 @@ Sprache im Projekt: Deutsch (UI-Texte, Code-Kommentare, Commit-Messages, Doku).
 
 ## 2. Architektur & Dateistruktur
 
+**Trennung Webroot ↔ Entwicklung:** Alles, was auf den Webserver gehört, liegt in `public/` (Deployment: Inhalt von `public/` per FTP ins Hauptverzeichnis der Domain bei Netcup). Im Projekt-Hauptordner liegen nur Entwicklungsdateien (`input.css`, `test.js`, `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`) – diese dürfen nie nach `public/`. Neue Seiten, Skripte, Bilder und Vorlagen gehören nach `public/`.
+
+Webroot `public/`:
 - `index.html` – **Single Page Application:** Setup-Formular (`#setup-section`), Testbereich (`#test-section`), Auswertung (`#result-section`), Bestätigungs-Modal (`#confirm-modal`).
 - `appinfos.html` – Funktionsübersicht für Benutzer (gleiches Layout wie `impressum-datenschutz.html`) inkl. Abschnitt „Programmversion & Update-Prüfung“ mit Button `#btn-check-update` und Statuszeile `#update-status`.
 - `impressum-datenschutz.html` – Impressum & Datenschutz; `#impressum-address` und `#impressum-contact` werden aus `IMPRESSUM` in `config.js` injiziert.
 - `config.js` – **Zentrale Konfiguration:** `APP_NAME`, `APP_VERSION`, `APP_YEAR`, Repository für die manuelle Update-Prüfung (`GITHUB_REPO`, `isNewerVersion()`, `checkForUpdatesManually()`), `IMPRESSUM` (im öffentlichen Repo **nur neutrale Platzhalter** wie `[Schule / Institution]`, niemals private Adressdaten), Textvorlagen (`templateDirectory`, `templateFiles`) sowie wiederkehrende HTML-Bausteine (`#app-header` mit Link auf `index.html` und `logo.svg`, `#app-footer`) nach dem DRY-Prinzip.
 - `evaluation.js` – **Reine Auswertungs-Engine ohne DOM:** `TWO_STROKE_CHARS`, `calculateTotalStrokes`, Band-DP `calculatePrefixDiff`, `getWordIds`, `evaluate`. Läuft im Browser und unter Node.js (`module.exports`) – keine DOM-Abhängigkeiten einführen.
 - `app.js` – **UI- & Event-Engine, gekapselt in einer IIFE:** State, Deadline-Timer, Anti-Cheat, DOM-Manipulation (Highlighter, Container-Scrolling), Rendering der Ergebnisse.
-- `test.js` – Unit-Tests (QWERTZ-Zählung, Buchstabendreher, übersprungene Wörter, Wortfehler-Regel, Letztes-Wort-Sonderfälle).
 - `templates/*.txt` – Textvorlagen. **Neue Vorlagen müssen zusätzlich in `templateFiles` in `config.js` eingetragen werden.**
 - `logo.svg` – Vektor-Logo (`<img src="logo.svg" alt="tipptrainer.eu" class="w-full">`).
-- `input.css` – Tailwind-Eingabe + Custom-Regeln für Bildschirm und Druck (`@media print`).
-- `style.css` – Tailwind-generiert.
+- `style.css` – Tailwind-generiert (aus `../input.css`).
+- `robots.txt`, `sitemap.xml`, `favicon-*.png`.
+
+Hauptordner (Entwicklung, wird nicht hochgeladen):
+- `input.css` – Tailwind-Eingabe + Custom-Regeln für Bildschirm und Druck (`@media print`); `@source "./public/"`.
+- `test.js` – Unit-Tests für `public/evaluation.js` (QWERTZ-Zählung, Buchstabendreher, übersprungene Wörter, Wortfehler-Regel, Letztes-Wort-Sonderfälle).
 - `README.md` – Projektdoku für GitHub.
 
 ## 3. Kern-Features, UX & DOM-Rendering (`app.js`)
@@ -78,4 +84,4 @@ Modifizierte **Levenshtein-Distanz** (`calculatePrefixDiff()`) + **Union-Find** 
 - **Versionsänderung:**
   1. `APP_VERSION` in `config.js` aktualisieren.
   2. Git-Tag auf `main`: `git tag -a vX.Y.Z -m "Version X.Y.Z"`.
-- **Neue HTML-Unterseiten:** eigener `<title>` und eigene `<meta name="description">`, `#app-header` und `#app-footer` einbinden, in `sitemap.xml` ergänzen.
+- **Neue HTML-Unterseiten (in `public/`):** eigener `<title>` und eigene `<meta name="description">`, `#app-header` und `#app-footer` einbinden, in `sitemap.xml` ergänzen.
