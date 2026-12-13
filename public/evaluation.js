@@ -88,54 +88,78 @@ function calculatePrefixDiff(orig, typed) {
         }
     }
 
-    // Den "günstigsten" Endpunkt innerhalb des Bandes finden
-    let minCost = INF;
-    let best_i = Math.min(n, m);
+    // Backtracing (Pfad-Rückverfolgung) ab einem Endpunkt (i, m).
+    // collect = false zählt nur die Übereinstimmungen (für die Endpunkt-Wahl).
+    const backtrace = (startI, collect) => {
+        let i = startI;
+        let j = m;
+        let matches = 0;
+        const path = collect ? [] : null;
+
+        while (i > 0 || j > 0) {
+            let op;
+            if (i === 0) {
+                op = 'ins';
+            } else if (j === 0) {
+                op = 'del';
+            } else {
+                const current = get(i, j);
+
+                // Tie-Breaker: Priorisierung bei gleicher Fehlerpunktzahl (sub > del > ins > match),
+                // um Dreher punktuell zu markieren und übersprungene Wörter als Block zu halten.
+                if (orig[i - 1] !== typed[j - 1] && current === get(i - 1, j - 1) + 1) {
+                    op = 'sub';
+                } else if (current === get(i - 1, j) + 1) {
+                    op = 'del';
+                } else if (current === get(i, j - 1) + 1) {
+                    op = 'ins';
+                } else if (orig[i - 1] === typed[j - 1] && current === get(i - 1, j - 1)) {
+                    op = 'match';
+                } else {
+                    op = 'sub';
+                }
+            }
+
+            if (op === 'match') matches++;
+            if (collect) {
+                path.push({
+                    type: op,
+                    orig: op === 'ins' ? null : orig[i - 1],
+                    typed: op === 'del' ? null : typed[j - 1]
+                });
+            }
+            if (op !== 'ins') i--;
+            if (op !== 'del') j--;
+        }
+        return { path, matches };
+    };
+
+    // Endpunkt im Original wählen: Da der Rest der Vorlage noch nicht abgeschrieben sein muss,
+    // ist das Ende frei. Reine Fehlerpunkte würden dann ein übersprungenes Wort am Eingabeende
+    // als "Ersetzungen" gegen das übersprungene Wort legen (z. B. "Das ist" gegen "Das Hau")
+    // und das korrekt getippte Folgewort als Fehler markieren bzw. den Fehler über die
+    // Letztes-Wort-Regel ganz verschwinden lassen. Deshalb gilt: Punktzahl = Fehlerpunkte
+    // minus Übereinstimmungen; ein späteres Ende gewinnt nur, wenn es mehr zusätzliche
+    // Übereinstimmungen als zusätzliche Fehlerpunkte bringt. Bei Gleichstand das spätere Ende.
     const iMin = Math.max(0, m - K);
     const iMax = Math.min(n, m + K);
+    let minCost = INF;
+    for (let i = iMin; i <= iMax; i++) minCost = Math.min(minCost, get(i, m));
+
+    const ENDPOINT_SLACK = 100; // nur Endpunkte nahe am Kostenminimum prüfen (Laufzeit)
+    let best_i = Math.min(n, m);
+    let bestScore = Infinity;
     for (let i = iMin; i <= iMax; i++) {
         const cost = get(i, m);
-        if (cost <= minCost) {
-            minCost = cost;
+        if (cost === INF || cost > minCost + ENDPOINT_SLACK) continue;
+        const score = cost - backtrace(i, false).matches;
+        if (score <= bestScore) {
+            bestScore = score;
             best_i = i;
         }
     }
 
-    // Backtracing (Pfad-Rückverfolgung)
-    let i = best_i;
-    let j = m;
-    const path = [];
-
-    while (i > 0 || j > 0) {
-        if (i === 0) {
-            path.push({ type: 'ins', orig: null, typed: typed[j - 1] });
-            j--;
-        } else if (j === 0) {
-            path.push({ type: 'del', orig: orig[i - 1], typed: null });
-            i--;
-        } else {
-            const current = get(i, j);
-
-            // Tie-Breaker: Priorisierung bei gleicher Fehlerpunktzahl (sub > del > ins > match),
-            // um Dreher punktuell zu markieren und übersprungene Wörter als Block zu halten.
-            if (orig[i - 1] !== typed[j - 1] && current === get(i - 1, j - 1) + 1) {
-                path.push({ type: 'sub', orig: orig[i - 1], typed: typed[j - 1] });
-                i--; j--;
-            } else if (current === get(i - 1, j) + 1) {
-                path.push({ type: 'del', orig: orig[i - 1], typed: null });
-                i--;
-            } else if (current === get(i, j - 1) + 1) {
-                path.push({ type: 'ins', orig: null, typed: typed[j - 1] });
-                j--;
-            } else if (orig[i - 1] === typed[j - 1] && current === get(i - 1, j - 1)) {
-                path.push({ type: 'match', orig: orig[i - 1], typed: typed[j - 1] });
-                i--; j--;
-            } else {
-                path.push({ type: 'sub', orig: orig[i - 1], typed: typed[j - 1] });
-                i--; j--;
-            }
-        }
-    }
+    const { path } = backtrace(best_i, true);
     return { path: path.reverse(), best_i: best_i };
 }
 

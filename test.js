@@ -12,8 +12,10 @@ const {
 } = require('./public/evaluation.js');
 
 let passed = 0;
+let total = 0;
 
 function test(name, fn) {
+    total++;
     try {
         fn();
         passed++;
@@ -65,6 +67,22 @@ test('Übersprungenes Wort: "Das Haus ist groß" -> "Das ist " markiert "Haus " 
     assert.equal(rendered, 'Das ^^^^^ist ');
 });
 
+test('Übersprungenes Wort am Eingabeende ohne Leerzeichen: "Das ist" markiert "Haus " als Block, "ist" bleibt korrekt und es zählt 1 Fehler', () => {
+    const res = evaluate('Das Haus ist groß und schön.', 'Das ist');
+
+    assert.equal(res.fehler, 1);
+    assert.equal(res.tokens.map(t => t.char).join(''), 'Das ^^^^^ist');
+    assert.ok(res.tokens.slice(-3).every(t => t.type === 'match'));
+});
+
+test('Endpunkt-Wahl: Angefangenes Wort mitten in der Vorlage wird nicht als Auslassung gewertet', () => {
+    const res = evaluate('Ich gehe heute nach Hause', 'Ich gehe heu');
+
+    assert.equal(res.fehler, 0);
+    assert.ok(res.tokens.every(t => t.type === 'match'));
+    assert.equal(res.best_i, 12);
+});
+
 // 4. Wortfehler-Regel (Union-Find: mehrere Fehler in einem Wort = max. 1 Fehler)
 test('Wortfehler-Regel: Mehrere Tippfehler im selben Wort zählen zusammen als 1 Fehler', () => {
     const orig = 'Schwierigkeit im Unterricht';
@@ -102,4 +120,4 @@ test('Letztes Wort (Text komplett bis zum Ende abgeschrieben): Fehler im Schluss
     assert.equal(res.fehler, 1);
 });
 
-console.log(`\n${passed} Tests erfolgreich durchgeführt.`);
+console.log(`\n${passed} von ${total} Tests erfolgreich durchgeführt.`);
