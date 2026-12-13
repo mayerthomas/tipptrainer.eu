@@ -87,32 +87,36 @@ const templateFiles = [
  * ------------------------------------------------------------------------------
  */
 
-// Zentrales Header-Markup inklusive Logo und Sub-Titel
+// Zentrales Header-Markup (Logo, Untertitel, Badges, Navigation) – identisch auf allen Seiten
 const headerHTML = `
-    <div class="flex w-45 mb-2 no-print">
-        <!-- Logo -->
-        <a href="index.html">
-            <img src="logo.svg" alt="tipptrainer.eu" class="w-full">
-        </a>
-    </div>
-    <p class="flex gap-2 text-gray-600 no-print">Tippen Lernen | Üben | Abschriften Anfertigen</p>
-    <p class="flex gap-2 mb-4 text-sm text-gray-600 no-print"><span class="pl-2 pr-2 bg-amber-300 rounded-full">browserbasiert</span><span class="pl-2 pr-2 bg-amber-300 rounded-full">datenschutzkonform</span></p>
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 no-print">
+        <div class="flex items-center gap-4 md:gap-5">
+            <a href="index.html" class="shrink-0 w-32 md:w-42" aria-label="Zur Startseite">
+                <img src="logo.svg" alt="tipptrainer.eu" class="w-full">
+            </a>
+            <div class="flex flex-col gap-1.5 min-w-0">
+                <span class="text-sm md:text-base text-slate-600">Tippen lernen · Üben · Abschriften anfertigen</span>
+                <div class="flex flex-wrap gap-2">
+                    <span class="px-2.5 py-0.5 text-xs font-semibold text-sky-800 bg-sky-100 rounded-full">browserbasiert</span>
+                    <span class="px-2.5 py-0.5 text-xs font-semibold text-sky-800 bg-sky-100 rounded-full">datenschutzkonform</span>
+                </div>
+            </div>
+        </div>
+        <nav class="flex gap-6 text-sm font-medium text-sky-700" aria-label="Hauptnavigation">
+            <a href="appinfos.html" class="transition-colors hover:text-sky-900">Funktionen</a>
+            <a href="impressum-datenschutz.html" class="transition-colors hover:text-sky-900">Impressum &amp; Datenschutz</a>
+        </nav>
+    </header>
 `;
 
-// Zentrales Footer-Markup mit dynamischer Einbindung der Versionsvariablen
+// Zentrales Footer-Markup mit dynamischer Einbindung der Versionsvariablen – identisch auf allen Seiten
 const footerHTML = `
-    <div class="flex flex-col md:flex-row items-center justify-center gap-2 mt-4 text-center text-sm text-sky-600 no-print">
-        <a href="index.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">Startseite</a>
-        <a href="appinfos.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">App-Version ${APP_VERSION} &copy; ${APP_YEAR}</a>
-        <a href="impressum-datenschutz.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">Impressum & Datenschutz</a>
-    </div>
+    <footer class="flex flex-col md:flex-row items-center justify-between gap-2 mt-8 text-center text-sm text-slate-500 no-print">
+        <a href="appinfos.html" class="transition-colors hover:text-sky-700">App-Version ${APP_VERSION} &copy; ${APP_YEAR}</a>
+        <a href="https://buymeacoffee.com/tmtec" target="_blank" rel="noopener noreferrer" class="text-sky-700 transition-colors hover:text-sky-900">Unterstützen Sie das kostenlose Angebot von tipptrainer.eu</a>
+    </footer>
 
-    <!-- Support-Bereich -->
-    <div class="mt-2 text-center text-sm text-sky-600 no-print">
-        <p><a href="https://buymeacoffee.com/tmtec" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-sky-800">Unterstützen Sie das kostenlose Angebot von tipptrainer.eu!</a></p> 
-    </div>
-
-    <div class="hidden mt-2 text-center text-sm text-gray-600 print-only">tipptrainer.eu | Version ${APP_VERSION} &copy; ${APP_YEAR}</div>
+    <div class="hidden mt-2 text-center text-sm text-slate-600 print-only">tipptrainer.eu | Version ${APP_VERSION} &copy; ${APP_YEAR}</div>
 `;
 
 /**
@@ -147,7 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const contactContainer = document.getElementById('impressum-contact');
     if (contactContainer) {
         contactContainer.innerHTML = `
-            E-Mail: <a href="mailto:${IMPRESSUM.email}" class="text-sky-600 hover:underline">${IMPRESSUM.email}</a>
+            E-Mail: <a href="mailto:${IMPRESSUM.email}" class="text-sky-700 hover:underline">${IMPRESSUM.email}</a>
         `;
     }
 
@@ -187,13 +191,13 @@ function checkForUpdatesManually() {
     if (!button || !status) return;
 
     const showStatus = (html, colorClass) => {
-        status.classList.remove('hidden', 'text-gray-600', 'text-green-600', 'text-red-600');
+        status.classList.remove('hidden', 'text-slate-600', 'text-green-700', 'text-red-700');
         status.classList.add(colorClass);
         status.innerHTML = html;
     };
 
     button.disabled = true;
-    showStatus('Prüfe auf neue Version …', 'text-gray-600');
+    showStatus('Prüfe auf neue Version …', 'text-slate-600');
 
     fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/config.js`, {
         cache: 'no-store',
@@ -209,13 +213,13 @@ function checkForUpdatesManually() {
             if (!match || !match[1]) throw new Error("Versionsnummer nicht gefunden");
             const latestVersion = match[1].trim();
             if (isNewerVersion(APP_VERSION, latestVersion)) {
-                showStatus(`<strong>Update verfügbar:</strong> Version ${latestVersion} (installiert: ${APP_VERSION}). <a href="https://github.com/${GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">Jetzt auf GitHub ansehen &rarr;</a>`, 'text-red-600');
+                showStatus(`<strong>Update verfügbar:</strong> Version ${latestVersion} (installiert: ${APP_VERSION}). <a href="https://github.com/${GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="font-semibold underline">Jetzt auf GitHub ansehen &rarr;</a>`, 'text-red-700');
             } else {
-                showStatus(`Sie verwenden die aktuelle Version (${APP_VERSION}).`, 'text-green-600');
+                showStatus(`Sie verwenden die aktuelle Version (${APP_VERSION}).`, 'text-green-700');
             }
         })
         .catch(() => {
-            showStatus('Die Prüfung ist fehlgeschlagen (z. B. offline oder durch eine Firewall blockiert). Bitte später erneut versuchen.', 'text-red-600');
+            showStatus('Die Prüfung ist fehlgeschlagen (z. B. offline oder durch eine Firewall blockiert). Bitte später erneut versuchen.', 'text-red-700');
         })
         .finally(() => {
             button.disabled = false;

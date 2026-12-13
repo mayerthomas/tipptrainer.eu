@@ -6,11 +6,11 @@
     <title>tipptrainer.eu – Tippen lernen, üben &amp; Abschriften anfertigen</title>
     <meta name="description" content="Kostenloser 10-Finger-Tipptrainer für Schule und Unterricht: Tippen lernen, üben und prüfungskonforme Abschriften anfertigen – 100 % datenschutzkonform und direkt im Browser.">
     <link rel="canonical" href="https://tipptrainer.eu" />
-    
+
     <!-- Favicons -->
     <link rel="icon" type="image/png" sizes="144x144" href="/favicon-144x144.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon-180x180.png">
-    
+
     <!-- Eigene Stylesheets -->
     <link rel="stylesheet" href="style.css">
 
@@ -19,10 +19,10 @@
     <script src="evaluation.js" defer></script>
     <script src="app.js" defer></script>
 </head>
-<body class="min-h-screen p-4 md:p-8 font-sans text-gray-600 bg-gray-50">
+<body class="min-h-screen px-4 py-6 md:px-8 md:py-10 font-sans text-slate-700 bg-slate-50">
 
-    <div class="max-w-4xl mx-auto">
-        
+    <div class="max-w-5xl mx-auto">
+
         <!-- ==========================================
              DYNAMISCHER HEADER (injiziert via config.js)
              ========================================== -->
@@ -32,82 +32,110 @@
              1. SETUP-BEREICH (Dateneingabe & Vorlagenauswahl)
              ========================================== -->
         <section id="setup-section" class="no-print">
-            <form id="setup-form" class="space-y-6">
-                
-                <!-- Schülerdaten -->
-                <div class="mb-6 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div>
-                            <label class="block mb-1 text-sm font-semibold uppercase tracking-wider text-gray-600" for="vorname">Vorname</label>
-                            <input type="text" id="vorname" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-semibold uppercase tracking-wider text-gray-600" for="nachname">Nachname</label>
-                            <input type="text" id="nachname" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        </div>
-                        <div>
-                            <label class="block mb-1 text-sm font-semibold uppercase tracking-wider text-gray-600" for="klasse">Klasse</label>
-                            <input type="text" id="klasse" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500">
-                        </div>
-                    </div>
-                    <p class="mt-2 ml-1 text-xs text-gray-600">Deine Daten werden nur lokal verarbeitet und nicht gespeichert.</p>
-                </div>
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold tracking-tight text-slate-900">Neue Abschrift vorbereiten</h1>
+                <p class="mt-1.5 text-slate-600">In drei Schritten startklar. Deine Angaben bleiben ausschließlich in diesem Browser.</p>
+            </div>
 
-                <div class="mb-6 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                    <!-- Slider für die Dauer -->
-                    <div>
-                        <div class="flex items-center justify-between mb-1">
-                            <label class="block text-sm font-semibold uppercase tracking-wider text-gray-600" for="duration-slider">Dauer der Abschrift</label>
-                            <span id="duration-display" class="px-3 py-1 font-mono text-lg font-bold text-sky-600 bg-sky-50 rounded">10:00</span>
+            <form id="setup-form" class="flex flex-col gap-6">
+
+                <!-- Schritt 1: Schülerdaten -->
+                <div class="p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="flex items-center justify-center w-7 h-7 text-sm font-bold text-white bg-sky-600 rounded-full">1</span>
+                        <h2 class="text-lg font-semibold text-slate-900">Deine Angaben</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-[2fr_2fr_1fr] gap-3">
+                        <div>
+                            <label class="block mb-1.5 text-sm font-medium text-slate-600" for="vorname">Vorname</label>
+                            <input type="text" id="vorname" required class="w-full h-11 px-3.5 text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-100">
                         </div>
-                        <input type="range" id="duration-slider" min="30" max="1200" step="10" value="600" class="w-full h-2 bg-gray-200 accent-sky-600 rounded-lg appearance-none cursor-pointer">
-                        <div class="flex justify-between mt-2 text-xs text-gray-600">
-                            <span>30 s</span>
-                            <span>20 Min</span>
+                        <div>
+                            <label class="block mb-1.5 text-sm font-medium text-slate-600" for="nachname">Nachname</label>
+                            <input type="text" id="nachname" required class="w-full h-11 px-3.5 text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-100">
+                        </div>
+                        <div>
+                            <label class="block mb-1.5 text-sm font-medium text-slate-600" for="klasse">Klasse</label>
+                            <input type="text" id="klasse" required class="w-full h-11 px-3.5 text-slate-900 border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-100">
                         </div>
                     </div>
                 </div>
 
-                <div class="mb-6 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                    <!-- Dateiauswahl (Upload oder Vorlage) -->
-                    <div>
-                        <label class="block mb-1 text-sm font-semibold uppercase tracking-wider text-gray-600">Textvorlage wählen</label>
-                        
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                    <!-- Schritt 2: Dauer -->
+                    <div class="flex flex-col gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <span class="flex items-center justify-center w-7 h-7 text-sm font-bold text-white bg-sky-600 rounded-full">2</span>
+                                <label class="text-lg font-semibold text-slate-900" for="duration-slider">Dauer</label>
+                            </div>
+                            <span id="duration-display" class="font-mono text-3xl font-bold text-sky-700">10:00</span>
+                        </div>
+                        <div>
+                            <input type="range" id="duration-slider" min="30" max="1200" step="10" value="600" class="w-full h-2 bg-slate-200 accent-sky-600 rounded-lg appearance-none cursor-pointer">
+                            <div class="flex justify-between mt-2 text-xs text-slate-500">
+                                <span>30 s</span>
+                                <span>20 Min</span>
+                            </div>
+                        </div>
+                        <!-- Schnellwahl (aktive Markierung wird per app.js gesetzt) -->
+                        <div class="flex flex-wrap gap-2" role="group" aria-label="Schnellwahl Dauer">
+                            <button type="button" class="duration-chip h-9 px-3.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-full transition-colors hover:bg-slate-200" data-seconds="60">1 Min</button>
+                            <button type="button" class="duration-chip h-9 px-3.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-full transition-colors hover:bg-slate-200" data-seconds="300">5 Min</button>
+                            <button type="button" class="duration-chip h-9 px-3.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-full transition-colors hover:bg-slate-200" data-seconds="600">10 Min</button>
+                            <button type="button" class="duration-chip h-9 px-3.5 text-sm font-medium text-slate-700 bg-slate-100 rounded-full transition-colors hover:bg-slate-200" data-seconds="1200">20 Min</button>
+                        </div>
+                    </div>
+
+                    <!-- Schritt 3: Textvorlage (Upload oder Vorlage) -->
+                    <div class="flex flex-col gap-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="flex items-center justify-center w-7 h-7 text-sm font-bold text-white bg-sky-600 rounded-full">3</span>
+                            <h2 class="text-lg font-semibold text-slate-900">Textvorlage</h2>
+                        </div>
+
                         <!-- Tab-Navigation -->
-                        <div class="flex mb-4 p-1 bg-gray-100 rounded-lg">
+                        <div class="flex p-1 bg-slate-100 rounded-xl">
                             <label class="flex-1 text-center cursor-pointer">
                                 <input type="radio" name="text-source" value="upload" class="peer hidden" checked>
-                                <div class="px-4 py-2 text-sm font-medium text-gray-600 rounded-md transition-all peer-checked:text-sky-600 peer-checked:bg-white peer-checked:shadow-sm">
-                                    📂 Eigene Datei hochladen
+                                <div class="py-2 text-sm font-medium text-slate-600 rounded-lg transition-all peer-checked:font-semibold peer-checked:text-sky-700 peer-checked:bg-white peer-checked:shadow-sm">
+                                    Eigene Datei
                                 </div>
                             </label>
                             <label class="flex-1 text-center cursor-pointer">
                                 <input type="radio" name="text-source" value="template" class="peer hidden">
-                                <div class="px-4 py-2 text-sm font-medium text-gray-600 rounded-md transition-all peer-checked:text-sky-600 peer-checked:bg-white peer-checked:shadow-sm">
-                                    📄 Vorhandene Vorlage
+                                <div class="py-2 text-sm font-medium text-slate-600 rounded-lg transition-all peer-checked:font-semibold peer-checked:text-sky-700 peer-checked:bg-white peer-checked:shadow-sm">
+                                    Vorlage wählen
                                 </div>
                             </label>
                         </div>
 
                         <!-- Upload Container -->
                         <div id="file-upload-container">
-                            <input type="file" id="file-input" accept=".txt" required class="w-full px-4 py-2 border border-gray-300 rounded-lg cursor-pointer file:mr-4 file:px-4 file:py-2 file:text-sm file:font-semibold file:text-sky-700 file:bg-sky-50 file:border-0 file:rounded-full hover:file:bg-sky-100">
-                            <p class="mt-2 ml-1 text-xs text-gray-600">Zugelassen: .txt Datei (ANSI oder UTF-8, max. 20.000 Zeichen)</p>
+                            <label class="block mb-1.5 text-sm font-medium text-slate-600" for="file-input">Datei</label>
+                            <input type="file" id="file-input" accept=".txt" required class="w-full px-3 py-2 text-sm text-slate-700 border border-slate-300 rounded-xl cursor-pointer file:mr-4 file:px-4 file:py-1.5 file:text-sm file:font-semibold file:text-sky-700 file:bg-sky-50 file:border-0 file:rounded-full hover:file:bg-sky-100">
+                            <p class="mt-2 text-sm text-slate-500">Zugelassen: .txt-Datei (ANSI oder UTF-8, max. 20.000 Zeichen)</p>
                         </div>
 
                         <!-- Vorlagen Container -->
                         <div id="template-select-container" class="hidden">
-                            <select id="template-select" class="w-full px-4 py-2 border border-gray-300 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-sky-500">
+                            <label class="block mb-1.5 text-sm font-medium text-slate-600" for="template-select">Vorlage</label>
+                            <select id="template-select" class="w-full h-11 px-3 text-slate-900 bg-white border border-slate-300 rounded-xl cursor-pointer focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-100">
                                 <!-- Optionen werden per JavaScript aus app.js befüllt -->
                             </select>
+                            <!-- Vorschau der ersten Zeichen (wird per app.js befüllt) -->
+                            <div class="mt-3 px-4 py-3 font-mono text-sm leading-relaxed text-slate-600 bg-slate-50 border border-dashed border-slate-300 rounded-xl select-none">
+                                <p id="template-preview" class="line-clamp-2" aria-label="Vorschau der Vorlage">&nbsp;</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Start-Button -->
-                <div>
-                    <button type="submit" class="w-full py-3 font-medium text-white bg-sky-600 rounded-lg transition-colors hover:bg-sky-700">
-                        Abschrift vorbereiten
+                <div class="flex justify-end">
+                    <button type="submit" class="w-full md:w-auto h-14 px-10 text-lg font-semibold text-white bg-sky-600 rounded-xl shadow-md shadow-sky-600/25 transition-colors hover:bg-sky-700">
+                        Abschrift vorbereiten &rarr;
                     </button>
                 </div>
             </form>
@@ -117,53 +145,55 @@
         <!-- ==========================================
              2. TEST-BEREICH (Eigentliche Abschrift)
              ========================================== -->
-        <!-- MAXIMAL-HÖHE FÜR FULLSCREEN ANGEPASST: Nutzt die dynamische Viewport-Höhe (100dvh) -->
-        <section id="test-section" class="hidden flex flex-col h-dvh min-h-[500px] max-h-[1200px] py-2 no-print">
-            
+        <!-- Nimmt exakt die dynamische Viewport-Höhe (100dvh) ein; beim Start wird an den Anfang dieses Bereichs gescrollt -->
+        <section id="test-section" class="hidden flex flex-col gap-3 h-dvh min-h-[500px] py-3 no-print">
+
             <!-- Live-Statistik (Kopfzeile) -->
-            <div class="flex flex-col md:flex-row items-center justify-between shrink-0 mb-3 p-3 bg-white border border-gray-300 rounded-xl shadow-sm">
-                <div class="font-medium text-gray-600">
-                    <span id="student-name-display" class="text-gray-600"></span> | Klasse: <span id="student-class-display" class="text-gray-600"></span>
-                </div>
-                <div class="flex space-x-6 mt-4 md:mt-0 text-lg">
-                    <div class="px-4 py-1 bg-gray-100 rounded-lg">
-                        Zeit: <span id="timer-display" class="font-mono font-bold text-sky-600">00:00</span>
+            <div class="flex flex-col md:flex-row items-center justify-between gap-3 shrink-0 p-3 md:pl-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="student-initials" class="flex items-center justify-center shrink-0 w-9 h-9 text-sm font-bold text-sky-800 bg-sky-100 rounded-full" aria-hidden="true"></span>
+                    <div class="flex flex-col min-w-0">
+                        <span id="student-name-display" class="font-semibold text-slate-900 truncate"></span>
+                        <span class="text-sm text-slate-500 truncate">Klasse <span id="student-class-display"></span> · <span id="student-source-display"></span></span>
                     </div>
-                    <div class="px-4 py-1 bg-gray-100 rounded-lg">
-                        Anschläge: <span id="live-anschlaege" class="font-mono font-bold text-green-600">0</span>
+                </div>
+                <div class="flex gap-3">
+                    <div class="flex flex-col items-end px-4 py-1.5 bg-sky-50 rounded-xl">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-sky-700">Restzeit</span>
+                        <span id="timer-display" class="font-mono text-2xl font-bold text-sky-800">00:00</span>
+                    </div>
+                    <div class="flex flex-col items-end px-4 py-1.5 bg-slate-100 rounded-xl">
+                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-600">Anschläge</span>
+                        <span id="live-anschlaege" class="font-mono text-2xl font-bold text-slate-900">0</span>
                     </div>
                 </div>
             </div>
 
-            <!-- KOMPLETTE FLEX-STRUKTUR: "min-h-0" zwingt Flexbox dazu, nicht zu "überlaufen" -->
-            <div class="flex flex-col flex-1 gap-3 min-h-0">
-                <!-- Originaltext Anzeige -->
-                <div class="flex flex-col flex-1 min-h-0 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                    <h2 class="shrink-0 mb-2 text-sm font-semibold uppercase tracking-wider text-gray-600">Abzuschreibender Text</h2>
-                    <div id="original-text-display" class="flex-1 min-h-0 p-3 font-mono text-lg leading-relaxed text-gray-600 bg-gray-50 border border-gray-300 rounded-lg overflow-y-auto select-none pre-wrap">
-                        <!-- Wird per JS dynamisch mit hervorgehobenen Zeichen befüllt -->
-                    </div>
+            <!-- Textvorlage und Eingabe teilen sich den restlichen Platz zu gleichen Teilen ("min-h-0" verhindert Überlaufen) -->
+            <div class="flex flex-col flex-1 min-h-0 p-4 md:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                <h2 class="shrink-0 mb-2 text-sm font-semibold text-slate-600">Abzuschreibender Text</h2>
+                <div id="original-text-display" class="flex-1 min-h-0 px-4 py-3 font-mono text-lg leading-relaxed text-slate-800 bg-slate-50 rounded-xl overflow-y-auto select-none pre-wrap">
+                    <!-- Wird per JS dynamisch mit hervorgehobenen Zeichen befüllt -->
                 </div>
+            </div>
 
-                <!-- Eingabefeld & Steuerung -->
-                <div class="flex flex-col flex-1 min-h-0 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                    <h2 class="shrink-0 mb-2 text-sm font-semibold uppercase tracking-wider text-gray-600">Deine Eingabe</h2>
-                    <textarea id="typing-area" class="flex-1 w-full min-h-0 p-3 font-mono text-lg leading-relaxed border border-gray-300 rounded-lg resize-none overflow-y-auto focus:outline-none focus:ring-2 focus:ring-sky-500" placeholder="Sobald du den ersten Buchstaben tippst, startet der Timer..." onpaste="return false;" ondrop="return false;" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-gramm="false"></textarea>
-                </div>
+            <div class="flex flex-col flex-1 min-h-0 p-4 md:p-5 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                <label class="shrink-0 mb-2 text-sm font-semibold text-slate-600" for="typing-area">Deine Eingabe</label>
+                <textarea id="typing-area" class="flex-1 w-full min-h-0 px-4 py-3 font-mono text-lg leading-relaxed text-slate-900 border-2 border-slate-200 rounded-xl resize-none overflow-y-auto focus:outline-none focus:border-sky-600 focus:ring-4 focus:ring-sky-100" placeholder="Sobald du den ersten Buchstaben tippst, startet der Timer …" onpaste="return false;" ondrop="return false;" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" data-gramm="false"></textarea>
+            </div>
 
-                <div class="flex items-center justify-between shrink-0 min-h-[40px]">
-                    <!-- Button: Neue Abschrift -->
-                    <button type="button" onclick="handleNeueAbschriftClick()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm transition-colors hover:text-sky-600 hover:border-sky-300">
-                        <svg class="fill-current" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>
-                        Neue Abschrift
-                    </button>
+            <div class="flex items-center justify-between shrink-0 min-h-[44px]">
+                <!-- Button: Neue Abschrift -->
+                <button type="button" onclick="handleNeueAbschriftClick()" class="inline-flex items-center gap-2 h-11 px-4 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl shadow-sm transition-colors hover:text-sky-700 hover:border-sky-300">
+                    <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    Neue Abschrift
+                </button>
 
-                    <!-- Button: Vorzeitig beenden -->
-                    <button type="button" id="btn-early-finish" onclick="handleEarlyFinishClick()" class="hidden flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 bg-red-50 border border-red-300 rounded-lg shadow-sm transition-colors hover:text-red-700 hover:bg-red-100">
-                        <span>Abschrift vorzeitig beenden</span>
-                        <svg class="shrink-0 fill-current" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
-                    </button>
-                </div>
+                <!-- Button: Vorzeitig beenden ("hidden" wird per app.js umgeschaltet) -->
+                <button type="button" id="btn-early-finish" onclick="handleEarlyFinishClick()" class="hidden flex items-center gap-2 h-11 px-4 text-sm font-semibold text-red-700 bg-red-50 border border-red-200 rounded-xl shadow-sm transition-colors hover:text-red-800 hover:bg-red-100">
+                    <span>Abschrift vorzeitig beenden</span>
+                    <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                </button>
             </div>
         </section>
 
@@ -172,83 +202,74 @@
              3. AUSWERTUNGS-BEREICH (Ergebnisse)
              ========================================== -->
         <section id="result-section" class="hidden">
-            
-            <div class="mb-6 p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                
-                <!-- Auswertungs-Header (Web) -->
-                <div class="flex items-center justify-between mb-4 no-print">
-                    <h1 class="text-3xl font-light text-gray-600">Auswertung der Abschrift</h1>
-                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-sky-600 rounded-lg transition-colors hover:bg-sky-700">
-                        <svg class="fill-current" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M640-640v-120H320v120h-80v-200h480v200h-80Zm-480 80h640-640Zm560 100q17 0 28.5-11.5T760-500q0-17-11.5-28.5T720-540q-17 0-28.5 11.5T680-500q0 17 11.5 28.5T720-460Zm-80 260v-160H320v160h320Zm80 80H240v-160H80v-240q0-51 35-85.5t85-34.5h560q51 0 85.5 34.5T880-520v240H720v160Zm80-240v-160q0-17-11.5-28.5T760-560H200q-17 0-28.5 11.5T160-520v160h80v-80h480v80h80Z"/></svg>
-                        Drucken
-                    </button>
-                </div>
-                
-                <!-- Auswertungs-Header (Druck-optimiert) -->
-                <h1 class="hidden text-3xl font-light text-gray-600 print-only">Auswertung Abschrift</h1>
-                
 
-                <!-- Meta-Daten (Name, Klasse, Datum) -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 p-4 bg-gray-50 border border-gray-300 rounded-lg print-meta">
-                    <div><span class="block text-xs uppercase text-gray-600">Name</span><span id="res-name" class="font-medium text-gray-600"></span></div>
-                    <div><span class="block text-xs uppercase text-gray-600">Klasse</span><span id="res-klasse" class="font-medium text-gray-600"></span></div>
-                    <div><span class="block text-xs uppercase text-gray-600">Datum</span><span id="res-datum" class="font-medium text-gray-600"></span></div>
+            <div class="mb-6 p-6 md:p-7 bg-white border border-slate-200 rounded-2xl shadow-sm">
+
+                <!-- Auswertungs-Header (Web & Druck) -->
+                <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 mb-6">
+                    <div>
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900">Auswertung der Abschrift</h1>
+                        <!-- Meta-Daten (Name, Klasse, Datum, Vorlage) -->
+                        <p class="mt-1.5 text-slate-600 print-meta">
+                            <span id="res-name" class="font-semibold text-slate-900"></span> · Klasse <span id="res-klasse"></span> · <span id="res-datum"></span> · <span id="res-vorlage"></span>
+                        </p>
+                    </div>
+                    <div class="flex shrink-0 gap-2.5 no-print">
+                        <button type="button" onclick="resetApp()" class="inline-flex items-center gap-2 h-11 px-4 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl shadow-sm transition-colors hover:text-sky-700 hover:border-sky-300">
+                            <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                            Neue Abschrift
+                        </button>
+                        <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 h-11 px-4 text-sm font-semibold text-white bg-sky-600 rounded-xl transition-colors hover:bg-sky-700">
+                            <svg class="shrink-0" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>
+                            Drucken
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Kennzahlen / Statistik -->
-                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-center print-stats">
-                    <div class="flex flex-col justify-center p-3 bg-gray-50 border border-gray-300 rounded-lg">
-                        <span class="block mb-1 text-[10px] font-semibold uppercase text-gray-600">Anschläge</span>
-                        <span id="res-anschlaege" class="text-2xl font-bold text-gray-600">0</span>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 print-stats">
+                    <div class="flex flex-col gap-1 p-4 bg-slate-50 rounded-xl">
+                        <span class="text-xs font-semibold text-slate-600">Anschläge</span>
+                        <span id="res-anschlaege" class="text-3xl font-bold text-slate-900">0</span>
                     </div>
-                    <div class="flex flex-col justify-center p-3 bg-gray-50 border border-gray-300 rounded-lg">
-                        <span class="block mb-1 text-[10px] font-semibold uppercase text-gray-600">Anschläge / Min</span>
-                        <span id="res-apm" class="text-2xl font-bold text-gray-600">0</span>
+                    <div class="flex flex-col gap-1 p-4 bg-slate-50 rounded-xl">
+                        <span class="text-xs font-semibold text-slate-600">Anschläge / Min</span>
+                        <span id="res-apm" class="text-3xl font-bold text-slate-900">0</span>
                     </div>
-                    <div class="flex flex-col justify-center p-3 bg-gray-50 border border-gray-300 rounded-lg">
-                        <span class="block mb-1 text-[10px] font-semibold uppercase text-gray-600">Dauer</span>
-                        <span id="res-dauer" class="text-2xl font-bold text-gray-600">00:00</span>
+                    <div class="flex flex-col gap-1 p-4 bg-slate-50 rounded-xl">
+                        <span class="text-xs font-semibold text-slate-600">Dauer</span>
+                        <span id="res-dauer" class="font-mono text-3xl font-bold text-slate-900">00:00</span>
                     </div>
-                    <div class="flex flex-col justify-center p-3 bg-red-50 border border-red-300 rounded-lg">
-                        <span class="block mb-1 text-[10px] font-semibold uppercase text-red-800">Fehler</span>
-                        <span id="res-fehler" class="text-2xl font-bold text-red-600">0</span>
+                    <div class="flex flex-col gap-1 p-4 bg-red-50 rounded-xl">
+                        <span class="text-xs font-semibold text-red-800">Fehler</span>
+                        <span id="res-fehler" class="text-3xl font-bold text-red-700">0</span>
                     </div>
-                    <div class="flex flex-col justify-center p-3 bg-sky-50 border border-sky-300 rounded-lg">
-                        <span class="block mb-1 text-[10px] font-semibold uppercase text-sky-800">Fehlerquotient</span>
-                        <span id="res-quotient" class="text-2xl font-bold text-sky-600">0,000 %</span>
+                    <div class="flex flex-col gap-1 p-4 bg-sky-50 rounded-xl">
+                        <span class="text-xs font-semibold text-sky-800">Fehlerquotient</span>
+                        <span id="res-quotient" class="text-3xl font-bold text-sky-700">0,000 %</span>
                     </div>
                 </div>
             </div>
 
-            <!-- Vergleichsansicht: Originaltext vs. Gewerteter Text -->
-            <div class="mb-6 p-4 bg-white border border-gray-300 rounded-xl shadow-sm no-print">
-                <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-600">Abzuschreibender Text (Original)</h2>
-                <div id="res-original-text" class="h-56 p-4 font-mono text-lg leading-relaxed text-gray-600 bg-gray-50 border border-gray-300 rounded-lg overflow-y-auto select-none pre-wrap">
-                    <!-- Wird per JS befüllt -->
-                </div>
-            </div>
-
-            <div class="p-4 bg-white border border-gray-300 rounded-xl shadow-sm">
-                <h2 class="mb-2 text-xs font-semibold uppercase tracking-wider text-gray-600">Gewerteter Text</h2>
-                <div id="evaluated-text" class="mb-2 p-4 font-mono text-lg leading-relaxed text-gray-600 bg-white border border-gray-300 rounded-lg select-none pre-wrap">
+            <!-- Gewerteter Text -->
+            <div class="mb-6 p-6 md:p-7 bg-white border border-slate-200 rounded-2xl shadow-sm">
+                <h2 class="mb-3 text-lg font-semibold text-slate-900">Gewerteter Text</h2>
+                <div id="evaluated-text" class="mb-3 px-5 py-4 font-mono text-lg leading-relaxed text-slate-800 bg-white border border-slate-200 rounded-xl select-none pre-wrap">
                     <!-- Wird per JS befüllt (Levenshtein-Auswertung) -->
                 </div>
-                <div class="text-xs text-gray-600">
-                    <span class="font-semibold">Fehlermarkierungen</span>
-                    <ul class="list-disc list-inside">
-                        <li>Falsches Zeichen (z. B. X): <span class="typed-error">X</span> (≙ max. 1 Fehler je Wort)</li>
-                        <li>Falsches Zeichen im letzten Wort (z. B. X): <span class="typed-error-last-word">X</span> (≙ 0 Fehler; Anschlagszählung endet vor Fehler)</li>
-                        <li>Auslassung: <span class="typed-error">^</span> (≙ max. 1 Fehler je Wort)</li>
-                    </ul>
-                </div>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600" aria-label="Fehlermarkierungen">
+                    <li class="flex items-center gap-2"><span class="font-mono typed-error">X</span>Falsches Zeichen (max. 1 Fehler je Wort)</li>
+                    <li class="flex items-center gap-2"><span class="font-mono typed-error">^</span>Auslassung (max. 1 Fehler je Wort)</li>
+                    <li class="flex items-center gap-2"><span class="font-mono typed-error-last-word">X</span>Letztes Wort: kein Fehler, Anschlagszählung endet davor</li>
+                </ul>
             </div>
-            
-            <!-- Abschluss-Navigation -->
-            <div class="flex justify-start mt-6 no-print">
-                <button type="button" onclick="resetApp()" class="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-300 rounded-lg shadow-sm transition-colors hover:text-sky-600 hover:border-sky-300">
-                    <svg class="fill-current" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="#000000"><path d="M480-160q-134 0-227-93t-93-227q0-134 93-227t227-93q69 0 132 28.5T720-690v-110h80v280H520v-80h168q-32-56-87.5-88T480-720q-100 0-170 70t-70 170q0 100 70 170t170 70q77 0 139-44t87-116h84q-28 106-114 173t-196 67Z"/></svg>
-                    Neue Abschrift
-                </button>
+
+            <!-- Originaltext zum Vergleich -->
+            <div class="p-6 md:p-7 bg-white border border-slate-200 rounded-2xl shadow-sm no-print">
+                <h2 class="mb-3 text-lg font-semibold text-slate-900">Originaltext zum Vergleich</h2>
+                <div id="res-original-text" class="h-56 px-5 py-4 font-mono text-lg leading-relaxed text-slate-600 bg-slate-50 rounded-xl overflow-y-auto select-none pre-wrap">
+                    <!-- Wird per JS befüllt -->
+                </div>
             </div>
         </section>
 
@@ -262,12 +283,12 @@
     <!-- ==========================================
          POPUP MODAL (Bestätigung bei Abbruch)
          ========================================== -->
-    <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 no-print">
-        <div class="w-full max-w-sm mx-4 p-6 bg-white border border-gray-300 rounded-xl shadow-lg">
-            <h3 id="confirm-modal-title" class="mb-6 text-center text-lg font-medium text-gray-600">Soll die Abschrift wirklich beendet werden?</h3>
-            <div class="flex justify-center space-x-4">
-                <button type="button" id="btn-confirm-yes" class="px-6 py-2 font-medium text-white bg-sky-600 rounded-lg transition-colors hover:bg-sky-700">Ja</button>
-                <button type="button" id="btn-confirm-no" class="px-6 py-2 font-medium text-gray-600 bg-gray-100 rounded-lg transition-colors hover:bg-gray-200">Nein</button>
+    <div id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 no-print">
+        <div class="w-full max-w-sm mx-4 p-6 bg-white border border-slate-200 rounded-2xl shadow-lg">
+            <h3 id="confirm-modal-title" class="mb-6 text-center text-lg font-semibold text-slate-900">Soll die Abschrift wirklich beendet werden?</h3>
+            <div class="flex justify-center gap-3">
+                <button type="button" id="btn-confirm-yes" class="h-11 px-6 font-semibold text-white bg-sky-600 rounded-xl transition-colors hover:bg-sky-700">Ja</button>
+                <button type="button" id="btn-confirm-no" class="h-11 px-6 font-medium text-slate-700 bg-slate-100 rounded-xl transition-colors hover:bg-slate-200">Nein</button>
             </div>
         </div>
     </div>

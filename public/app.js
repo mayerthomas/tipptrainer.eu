@@ -32,6 +32,14 @@ let lastValidInput = "";
 let charSpans = [];
 let lastHighlightIndex = 0;
 
+// Bezeichnung der gewählten Textquelle (Vorlagenname oder Dateiname) für Anzeige & Auswertung
+let currentSourceLabel = "";
+
+// CSS-Klassen für den Fokus-Modus der Textvorlage
+const CHAR_CLASS_PENDING = 'text-slate-800 border-b-2 border-transparent';
+const CHAR_CLASS_TYPED = 'text-slate-400 border-b-2 border-transparent';
+const CHAR_CLASS_CURRENT = 'text-sky-950 bg-sky-200 border-b-2 border-sky-600 rounded-sm';
+
 
 // ==============================================================================
 // 2. DOM-ELEMENTE REFERENZIEREN
@@ -53,6 +61,8 @@ const fileInput = document.getElementById('file-input');
 // Dauer & UI
 const durationSlider = document.getElementById('duration-slider');
 const durationDisplay = document.getElementById('duration-display');
+const durationChips = document.querySelectorAll('.duration-chip');
+const templatePreview = document.getElementById('template-preview');
 const typingArea = document.getElementById('typing-area');
 const originalTextDisplay = document.getElementById('original-text-display');
 const timerDisplay = document.getElementById('timer-display');
@@ -84,7 +94,7 @@ Object.defineProperty(typingArea, 'value', {
 templateFiles.forEach((file) => {
     const option = document.createElement('option');
     option.value = file;
-    option.textContent = file;
+    option.textContent = file.replace(/\.txt$/i, '');
     templateSelect.appendChild(option);
 });
 
@@ -100,17 +110,74 @@ radioSources.forEach(radio => {
             fileUploadContainer.classList.add('hidden');
             templateSelectContainer.classList.remove('hidden');
             fileInput.required = false;
+            updateTemplatePreview();
         }
     });
 });
 
-// Slider für die Zeitangabe live aktualisieren
-durationSlider.addEventListener('input', function () {
-    const val = parseInt(this.value, 10);
+// Vorschau der gewählten Vorlage aktualisieren
+templateSelect.addEventListener('change', updateTemplatePreview);
+
+let previewRequestId = 0;
+
+/**
+ * Lädt die gewählte Vorlage (gleicher Server, kein Drittanbieter) und zeigt die
+ * ersten Zeichen als Vorschau an. Veraltete Antworten werden verworfen.
+ */
+function updateTemplatePreview() {
+    const requestId = ++previewRequestId;
+    const filepath = templateDirectory + templateSelect.value;
+    templatePreview.textContent = 'Vorschau wird geladen …';
+
+    fetch(filepath)
+        .then(response => {
+            if (!response.ok) throw new Error("Datei nicht gefunden");
+            return response.arrayBuffer();
+        })
+        .then(buffer => {
+            if (requestId !== previewRequestId) return;
+            const text = decodeBuffer(buffer).replace(/\s+/g, ' ').trim();
+            templatePreview.textContent = text.length > 160 ? text.slice(0, 160) + ' …' : text;
+        })
+        .catch(() => {
+            if (requestId !== previewRequestId) return;
+            templatePreview.textContent = 'Vorschau nicht verfügbar.';
+        });
+}
+
+/**
+ * Aktualisiert die Zeitanzeige und markiert den passenden Schnellwahl-Button.
+ */
+function updateDurationUI() {
+    const val = parseInt(durationSlider.value, 10);
     const m = Math.floor(val / 60).toString().padStart(2, '0');
     const s = (val % 60).toString().padStart(2, '0');
     durationDisplay.textContent = `${m}:${s}`;
+
+    durationChips.forEach(chip => {
+        const isActive = parseInt(chip.dataset.seconds, 10) === val;
+        chip.classList.toggle('text-white', isActive);
+        chip.classList.toggle('bg-sky-600', isActive);
+        chip.classList.toggle('hover:bg-sky-700', isActive);
+        chip.classList.toggle('text-slate-700', !isActive);
+        chip.classList.toggle('bg-slate-100', !isActive);
+        chip.classList.toggle('hover:bg-slate-200', !isActive);
+        chip.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+    });
+}
+
+// Slider für die Zeitangabe live aktualisieren
+durationSlider.addEventListener('input', updateDurationUI);
+
+// Schnellwahl-Buttons setzen den Slider auf feste Werte
+durationChips.forEach(chip => {
+    chip.addEventListener('click', () => {
+        durationSlider.value = chip.dataset.seconds;
+        updateDurationUI();
+    });
 });
+
+updateDurationUI();
 
 // Warnung beim versehentlichen Schließen des Tabs während einer aktiven Abschrift
 window.addEventListener('beforeunload', function (e) {
@@ -130,16 +197,17 @@ window.addEventListener('beforeunload', function (e) {
  * Rendering und wechselt in die Test-Ansicht.
  * @param {ArrayBuffer} buffer - Die eingelesene Textdatei als Buffer
  */
-function startAppWithBuffer(buffer) {
-    let text = "";
+function decodeBuffer(buffer) {
     try {
-        const decoder = new TextDecoder('utf-8', { fatal: true });
-        text = decoder.decode(buffer);
+        return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
     } catch (err) {
         // Fallback für Windows-ANSI encodierte TXT-Dateien
-        const decoder = new TextDecoder('windows-1252');
-        text = decoder.decode(buffer);
+        return new TextDecoder('windows-1252').decode(buffer);
     }
+}
+
+function startAppWithBuffer(buffer) {
+    const text = decodeBuffer(buffer);
 
     const cleanedText = text.replace(/\r\n/g, '\n').trimEnd();
 
@@ -173,19 +241,24 @@ function startAppWithBuffer(buffer) {
         } else {
             span.textContent = originalText[i];
         }
-        span.className = 'text-gray-700 border-b-2 border-transparent';
+        span.className = CHAR_CLASS_PENDING;
         originalTextDisplay.appendChild(span);
         charSpans.push(span);
     }
 
     // Metadaten für die Auswertung setzen
-    const fullName = document.getElementById('vorname').value.trim() + ' ' + document.getElementById('nachname').value.trim();
+    const firstName = document.getElementById('vorname').value.trim();
+    const lastName = document.getElementById('nachname').value.trim();
+    const fullName = firstName + ' ' + lastName;
     const studentClass = document.getElementById('klasse').value.trim();
 
+    document.getElementById('student-initials').textContent = (firstName.charAt(0) + lastName.charAt(0)).toUpperCase();
     document.getElementById('student-name-display').textContent = fullName;
     document.getElementById('student-class-display').textContent = studentClass;
+    document.getElementById('student-source-display').textContent = currentSourceLabel;
     document.getElementById('res-name').textContent = fullName;
     document.getElementById('res-klasse').textContent = studentClass;
+    document.getElementById('res-vorlage').textContent = currentSourceLabel;
 
     const today = new Date();
     const dd = String(today.getDate()).padStart(2, '0');
@@ -240,12 +313,14 @@ setupForm.addEventListener('submit', (e) => {
             fileInput.value = "";
             return;
         }
+        currentSourceLabel = file.name;
         const reader = new FileReader();
         reader.onload = (evt) => startAppWithBuffer(evt.target.result);
         reader.readAsArrayBuffer(file);
     } else {
         const filename = templateSelect.value;
         const filepath = templateDirectory + filename;
+        currentSourceLabel = filename.replace(/\.txt$/i, '');
 
         fetch(filepath)
             .then(response => {
@@ -361,10 +436,10 @@ function updateLiveHighlighter() {
     // O(1) Update für normales Tippen (nur 1 Zeichen vorwärts = extrem schnell)
     if (highlightIndex === lastHighlightIndex + 1) {
         if (lastHighlightIndex < charSpans.length) {
-            charSpans[lastHighlightIndex].className = 'text-gray-400 border-b-2 border-transparent';
+            charSpans[lastHighlightIndex].className = CHAR_CLASS_TYPED;
         }
         if (highlightIndex < charSpans.length) {
-            charSpans[highlightIndex].className = 'text-red-700 bg-red-200 border-b-2 border-red-500';
+            charSpans[highlightIndex].className = CHAR_CLASS_CURRENT;
             keepCharInView(charSpans[highlightIndex]);
         }
     }
@@ -373,12 +448,12 @@ function updateLiveHighlighter() {
         for (let i = 0; i < charSpans.length; i++) {
             const span = charSpans[i];
             if (i < highlightIndex) {
-                span.className = 'text-gray-400 border-b-2 border-transparent';
+                span.className = CHAR_CLASS_TYPED;
             } else if (i === highlightIndex) {
-                span.className = 'text-red-700 bg-red-200 border-b-2 border-red-500';
+                span.className = CHAR_CLASS_CURRENT;
                 keepCharInView(span);
             } else {
-                span.className = 'text-gray-700 border-b-2 border-transparent';
+                span.className = CHAR_CLASS_PENDING;
             }
         }
     }

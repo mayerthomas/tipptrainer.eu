@@ -17,9 +17,9 @@
     <!-- Konfiguration & Zentrale Logik -->
     <script src="config.js" defer></script>
 </head>
-<body class="min-h-screen p-4 md:p-8 font-sans text-gray-600 bg-gray-50">
+<body class="min-h-screen px-4 py-6 md:px-8 md:py-10 font-sans text-slate-700 bg-slate-50">
 
-    <div class="max-w-3xl mx-auto">
+    <div class="max-w-5xl mx-auto">
 
         <!-- ==========================================
              DYNAMISCHER HEADER (injiziert via config.js)
@@ -29,31 +29,31 @@
         <!-- ==========================================
              HAUPTINHALT: IMPRESSUM
              ========================================== -->
-        <section class="mb-6 p-6 md:p-10 bg-white border border-gray-300 rounded-xl shadow-sm">
-            <h2 class="mb-6 text-2xl font-bold text-gray-600">Impressum</h2>
+        <section class="mb-6 p-6 md:p-10 bg-white border border-slate-200 rounded-2xl shadow-sm">
+            <h2 class="mb-6 text-2xl font-bold tracking-tight text-slate-900">Impressum</h2>
 
-            <div class="space-y-6 leading-relaxed text-gray-600">
+            <div class="max-w-3xl space-y-6 leading-relaxed text-slate-700">
                 <!-- Kontaktdaten (werden dynamisch aus config.js geladen) -->
                 <div>
-                    <h3 class="font-semibold text-gray-600">Angaben gemäß § 5 DDG</h3>
+                    <h3 class="font-semibold text-slate-900">Angaben gemäß § 5 DDG</h3>
                     <p id="impressum-address" class="mt-2 text-sm"></p>
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-gray-600">Kontakt</h3>
+                    <h3 class="font-semibold text-slate-900">Kontakt</h3>
                     <p id="impressum-contact" class="mt-2 text-sm"></p>
                 </div>
 
                 <!-- Rechtliche Hinweise -->
                 <div>
-                    <h3 class="font-semibold text-gray-600">Haftung für Inhalte</h3>
+                    <h3 class="font-semibold text-slate-900">Haftung für Inhalte</h3>
                     <p class="mt-2 text-sm">
                         Als Diensteanbieter sind wir gemäß § 7 Abs.1 DDG für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Nach §§ 8 bis 10 DDG sind wir als Diensteanbieter jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen. Verpflichtungen zur Entfernung oder Sperrung der Nutzung von Informationen nach den allgemeinen Gesetzen bleiben hiervon unberührt.
                     </p>
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-gray-600">Urheberrecht</h3>
+                    <h3 class="font-semibold text-slate-900">Urheberrecht</h3>
                     <p class="mt-2 text-sm">
                         Die durch die Seitenbetreiber erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Die Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechtes bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers. Downloads und Kopien dieser Seite sind nur für den privaten, nicht kommerziellen Gebrauch gestattet.
                     </p>
@@ -64,34 +64,34 @@
         <!-- ==========================================
              HAUPTINHALT: DATENSCHUTZ
              ========================================== -->
-        <section class="mb-6 p-6 md:p-10 bg-white border border-gray-300 rounded-xl shadow-sm">
-            <h2 class="mb-6 text-2xl font-bold text-gray-600">Datenschutzerklärung</h2>
+        <section class="mb-6 p-6 md:p-10 bg-white border border-slate-200 rounded-2xl shadow-sm">
+            <h2 class="mb-6 text-2xl font-bold tracking-tight text-slate-900">Datenschutzerklärung</h2>
 
-            <div class="space-y-6 leading-relaxed text-gray-600">
+            <div class="max-w-3xl space-y-6 leading-relaxed text-slate-700">
 
                 <div>
-                    <h3 class="font-semibold text-gray-600">1. Einleitung</h3>
+                    <h3 class="font-semibold text-slate-900">1. Einleitung</h3>
                     <p class="mt-2 text-sm">
                         Der Schutz Ihrer persönlichen Daten ist mir ein wichtiges Anliegen. Diese Datenschutzerklärung klärt Sie über die Art, den Umfang und den Zweck der Verarbeitung von personenbezogenen Daten innerhalb dieses Onlineangebotes auf.
                     </p>
                 </div>
                 
                 <div>
-                    <h3 class="font-semibold text-gray-600">2. Verantwortlicher</h3>
+                    <h3 class="font-semibold text-slate-900">2. Verantwortlicher</h3>
                     <p class="mt-2 text-sm">
                         Verantwortlich für die Datenverarbeitung auf dieser Website ist die im Impressum genannte Person.
                     </p>
                 </div>
                 
                 <div>
-                    <h3 class="font-semibold text-gray-600">3. Besonderheit dieser App: Lokale Datenverarbeitung</h3>
+                    <h3 class="font-semibold text-slate-900">3. Besonderheit dieser App: Lokale Datenverarbeitung</h3>
                     <p class="mt-2 text-sm">
                         Der "tipptrainer.eu" ist als sogenannte <em>Single-Page-Application (SPA)</em> konzipiert, bei der die Datensicherheit an erster Stelle steht. <strong>Alle Eingaben, die Sie in der App tätigen (Vorname, Nachname, Klasse, abgetippte Texte sowie die Auswertungsergebnisse), werden ausschließlich lokal im Arbeitsspeicher Ihres Browsers verarbeitet.</strong> Es findet <strong>keine</strong> Übertragung dieser Inhaltsdaten an unsere Server oder an Dritte statt. Sobald Sie das Browserfenster schließen oder die Seite neu laden, werden diese Daten unwiderruflich von Ihrem Gerät gelöscht. Eine Speicherung in Datenbanken findet nicht statt.
                     </p>
                 </div>
                 
                 <div>
-                    <h3 class="font-semibold text-gray-600">4. Erfassung von allgemeinen Daten (Server-Logfiles)</h3>
+                    <h3 class="font-semibold text-slate-900">4. Erfassung von allgemeinen Daten (Server-Logfiles)</h3>
                     <p class="mt-2 text-sm">
                         Wenn Sie diese Website aufrufen, erfasst der Hosting-Provider automatisch Informationen in sogenannten Server-Logfiles, die Ihr Browser automatisch übermittelt. Dies sind:
                     </p>
@@ -108,14 +108,14 @@
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-gray-600">5. Manuelle Versionsprüfung (GitHub)</h3>
+                    <h3 class="font-semibold text-slate-900">5. Manuelle Versionsprüfung (GitHub)</h3>
                     <p class="mt-2 text-sm">
                         Die Anwendung baut beim Aufruf und während der Nutzung <strong>keine</strong> Verbindung zu Drittanbietern auf; eine automatische Versionsprüfung im Hintergrund findet nicht statt. Lediglich wenn Sie auf der Seite „Funktionen &amp; Programmbeschreibung“ (<code>appinfos.html</code>, erreichbar über den Link „App-Version“ in der Fußzeile) ausdrücklich den Button „Jetzt auf Updates prüfen“ anklicken, ruft Ihr Browser einmalig die aktuelle Versionsnummer aus dem öffentlichen Projekt-Repository auf GitHub ab (<code>raw.githubusercontent.com</code>, betrieben durch die GitHub Inc., USA bzw. GitHub B.V., Niederlande). Hierbei wird technisch bedingt die IP-Adresse Ihres Anschlusses an GitHub übermittelt. Cookies und die Adresse der aufrufenden Seite (Referrer) werden dabei nicht mitgesendet; eingegebene Nutzer- oder Schülerdaten werden zu keinem Zeitpunkt übertragen. Das Ergebnis der Prüfung wird nur angezeigt und nicht gespeichert. Die Abfrage erfolgt ausschließlich auf Ihre aktive Veranlassung hin (Art. 6 Abs. 1 lit. a DSGVO); wenn Sie den Button nicht nutzen, findet keine Datenübermittlung an GitHub statt.
                     </p>
                 </div>
 
                 <div>
-                    <h3 class="font-semibold text-gray-600">6. Ihre Rechte</h3>
+                    <h3 class="font-semibold text-slate-900">6. Ihre Rechte</h3>
                     <p class="mt-2 text-sm">
                         Sie haben im Rahmen der geltenden gesetzlichen Bestimmungen jederzeit das Recht auf unentgeltliche Auskunft über Ihre gespeicherten personenbezogenen Daten, deren Herkunft und Empfänger und den Zweck der Datenverarbeitung und ggf. ein Recht auf Berichtigung, Einschränkung der Verarbeitung oder Löschung dieser Daten. Da wir jedoch (wie in Punkt 3 beschrieben) keine Eingabedaten von Ihnen speichern, können sich Auskunftsersuchen lediglich auf die temporären Server-Logfiles (IP-Adresse) beziehen.
                     </p>

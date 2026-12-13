@@ -6,7 +6,7 @@ Sprache im Projekt: Deutsch (UI-Texte, Code-Kommentare, Commit-Messages, Doku).
 
 ## Befehle
 
-- **Unit-Tests:** `node test.js` (kein Framework; testet `evaluation.js` direkt)
+- **Unit-Tests:** `node test.js` (kein Framework; testet `evaluation.js` direkt; Erfolg nur bei „N von N“ bzw. Exit-Code 0)
 - **Lokaler Server:** `npx serve public` (Webroot ist `public/`; die Favicons werden absolut über `/favicon-…` eingebunden)
 - **Tailwind kompilieren** (Tailwind-CLI als eigenständige Programmdatei v4.3.5, liegt außerhalb des Repos in `..\_dev\`; kein npm/`package.json`, da `npm install` auf dem Google-Drive-Laufwerk G: mit `EBADF` scheitert):
   - Einmalig: `../_dev/tailwindcss-windows-x64.exe -i ./input.css -o ./public/style.css --minify`
@@ -41,9 +41,11 @@ Hauptordner (Entwicklung, wird nicht hochgeladen):
 
 ## 3. Kern-Features, UX & DOM-Rendering (`app.js`)
 
+- **Design (Stil „A · Klar & ruhig“):** Farben aus Tailwind `slate` (Text/Flächen) und `sky` (Akzent, Primär-Buttons `bg-sky-600`, Links `text-sky-700`), Karten `bg-white border border-slate-200 rounded-2xl shadow-sm`, Systemschriften (keine Webfonts). Kopf- und Fußzeile (`headerHTML`/`footerHTML` in `config.js`) sind auf allen Seiten und in allen Bereichen identisch; die Navigation (Funktionen, Impressum & Datenschutz) sitzt im Header. Inhalt in `max-w-5xl`.
+- **Setup (`#setup-section`):** Schritt 1 Angaben (Vorname/Nachname/Klasse in einer Zeile, Klasse schmaler), Schritt 2 Dauer (Slider + Schnellwahl-Buttons `.duration-chip[data-seconds]`, aktive Markierung per `updateDurationUI()`), Schritt 3 Textvorlage (Tabs Eigene Datei / Vorlage; Hinweis zu erlaubten Dateien nur bei eigener Datei; bei Vorlagen Vorschau der ersten ~160 Zeichen in `#template-preview` per `updateTemplatePreview()` – lädt nur vom eigenen Server). Der Start-Button steht außerhalb der Schritte.
 - **Upload- & Vorlagen-Validierung:** Prüfung auf Leerheit (`length === 0`) und Maximallänge `MAX_TEXT_LENGTH = 20000` Zeichen (schützt vor Millionen `<span>`-Elementen).
 - **Statisches DOM-Rendering (Zero Layout Shifts):** `startAppWithBuffer()` zerlegt den Originaltext einmalig in ein statisches Array von `<span>`s (`charSpans`). `updateLiveHighlighter()` tauscht nur CSS-Klassen (Normalfall O(1)); das DOM wird beim Tippen **nicht** neu aufgebaut.
-- **Fokus-Modus & Container-Scrolling:** Getippter Text hellgrau (`text-gray-400`), aktuelles Zeichen `text-red-700 bg-red-200 border-b-2 border-red-500`. `keepCharInView()` scrollt ausschließlich `#original-text-display` per `scrollTo({ top, behavior: 'smooth' })`, nie die ganze Seite.
+- **Fokus-Modus & Container-Scrolling:** Klassen als Konstanten `CHAR_CLASS_PENDING` / `CHAR_CLASS_TYPED` (`text-slate-400`) / `CHAR_CLASS_CURRENT` (`text-sky-950 bg-sky-200 border-b-2 border-sky-600`) in `app.js`; Rot ist ausschließlich für Fehler reserviert. `keepCharInView()` scrollt ausschließlich `#original-text-display` per `scrollTo({ top, behavior: 'smooth' })`, nie die ganze Seite.
 - **Präziser Deadline-Timer:** Slider `min="30"` bis `1200` Sekunden. `startTimer()` nutzt `endTime = startTime + totalSeconds * 1000` mit Abfrage alle 250 ms statt eines driftenden `timeLeft--`. APM in `finishTest()` basiert auf der exakten Laufzeit `elapsedSeconds`.
 - **Modal (`#confirm-modal`):** `role="dialog"`, `aria-modal="true"`, `aria-labelledby="confirm-modal-title"`. `showConfirmModal()` fokussiert den „Nein"-Button (`btnNo.focus()`, verhindert Weitertippen) und unterstützt `Escape`. `finishTest()` ist per `hasFinished` gegen Doppelaufrufe geschützt und schließt ein offenes Modal via `closeConfirmModal()`.
 - **Mehrstufige Anti-Cheat-Engine (nicht abschwächen):**
@@ -52,7 +54,8 @@ Hauptordner (Entwicklung, wird nicht hochgeladen):
   - `beforeinput`: blockiert `insertFromPaste`, `insertFromPasteAsQuotation`, `insertFromDrop`, `insertFromYank`, `insertReplacementText` sowie `e.data.length > 2` per `e.preventDefault()`.
   - `input`: synthetische Events (`!e.isTrusted`) und Textsprünge (`currentInput.length - lastValidInput.length > 2`) werden auf `lastValidInput` zurückgesetzt.
   - Konsolenschutz: IIFE-Kapselung, gesperrter `.value`-Setter via `Object.defineProperty(typingArea, 'value', ...)`. **Interne Updates nur über `setTypingValue()`**; Auswertung ausschließlich auf Basis von `lastValidInput`.
-- **Mobiles Layout & Fehleranalyse:** `#test-section` nutzt `h-dvh` (mobile Browserleisten/Bildschirmtastatur). In der Auswertung stehen gewerteter Text (`#evaluated-text`) und Originaltext (`#res-original-text`) nebeneinander.
+- **Testbereich-Layout (nicht verändern ohne Rücksprache):** Header und Footer bleiben auch während der Abschrift im DOM. `#test-section` ist genau `h-dvh` hoch (kein `max-h`, nur `min-h-[500px]`) und enthält Statusleiste (Initialen `#student-initials`, Name, Klasse, Textquelle `#student-source-display`, Restzeit, Anschläge), Textvorlage, Eingabe und Button-Leiste. Beim Start scrollt `startAppWithBuffer()` per `scrollIntoView({ block: 'start' })` an den Anfang des Bereichs, sodass diese vier Teile exakt 100 % des Viewports füllen; Textvorlage und Eingabe sind beide `flex-1 min-h-0` und damit gleich groß und maximal.
+- **Auswertung (`#result-section`):** Kopf mit Überschrift, Meta-Zeile (`#res-name` · Klasse `#res-klasse` · `#res-datum` · `#res-vorlage`, Klasse `print-meta`) und Buttons „Neue Abschrift“/„Drucken“; fünf Kennzahl-Kacheln (`print-stats`); danach gewerteter Text (`#evaluated-text`) mit Legende, zuletzt Originaltext (`#res-original-text`, `no-print`).
 
 ## 4. Fehlerauswertung (`evaluation.js`)
 
@@ -62,12 +65,13 @@ Modifizierte **Levenshtein-Distanz** (`calculatePrefixDiff()`) + **Union-Find** 
    - Großbuchstaben (über `ch !== ch.toLowerCase()`, inkl. `Ä Ö Ü É` …) = **2 Anschläge**; `ß` = 1.
    - `TWO_STROKE_CHARS` (= 2 Anschläge): Shift-/AltGr-Zeichen `! " § $ % & / ( ) = ? ; : _ ' * > ° ² ³ { [ ] } \ @ € ~ | µ`, Tote Tasten `^ ´ ` `` ` ``, kleine Akzentbuchstaben `á é í ó ú à è ì ò ù â ê î ô û`. `+` und `#` = **1 Anschlag**.
 2. **Band-DP (`calculatePrefixDiff()`):** Statt voller (n+1)·(m+1)-Matrix ein Band ±K um die Diagonale in einem `Uint16Array` (O(n·K)) – speicherschonend für Schul-PCs/Chromebooks. Substitution, Deletion, Insertion kosten je **1 Punkt**.
-3. **Tie-Breaking beim Backtracing (rückwärts, rechts → links): `sub > del > ins > match`.**
+3. **Endpunkt-Wahl (freies Ende im Original):** Unter den Endpunkten `(i, m)` nahe am Kostenminimum (`ENDPOINT_SLACK = 100`) gewinnt der mit der kleinsten Punktzahl **Fehlerpunkte − Übereinstimmungen** (bei Gleichstand der spätere). Reine Fehlerpunkte würden ein übersprungenes Wort am Eingabeende als Ersetzungen gegen das übersprungene Wort legen („Das ist“ gegen „Das Hau“) – das korrekt getippte Folgewort wäre rot und der Auslassungsfehler könnte über die Letztes-Wort-Regel ganz verschwinden. Abgesichert durch Tests in `test.js`.
+4. **Tie-Breaking beim Backtracing (rückwärts, rechts → links): `sub > del > ins > match`.**
    - Buchstabendreher („ist" → „sit") werden als punktuelle Substitutionen markiert, nicht durch `^` zerschnitten.
    - `del > match` hält Übereinstimmungen links verankert; komplett übersprungene Wörter erscheinen rechts als zusammenhängender `^`-Block (z. B. „Das Haus" → „Das").
    - UI: jedes eingefügte/substituierte Zeichen → `.typed-error`; jedes ausgelassene Zeichen (`del`) → genau ein `^`.
-4. **Union-Find-Gruppierung (Prüfungsstandard):** `getWordIds()` vergibt Wort-IDs (Trenner: Leerzeichen, Zeilenumbruch, `-`). Mehrere Fehler im selben Wort = **maximal 1 Fehler** (zzgl. reiner Trennzeichenfehler `pureSeparatorErrors`).
-5. **Sonderregel letztes angefangenes Wort:** Nur wenn `endedInWord === true` (letztes getipptes Zeichen ist ein Wortzeichen) **und** `!isTextCompleted`: Fehler im letzten Wort zählen **nicht** (Markierung `.typed-error-last-word` / Überstrich), und `correctedTypedText` wird exakt vor dem ersten Fehler in diesem Wort abgeschnitten.
+5. **Union-Find-Gruppierung (Prüfungsstandard):** `getWordIds()` vergibt Wort-IDs (Trenner: Leerzeichen, Zeilenumbruch, `-`). Mehrere Fehler im selben Wort = **maximal 1 Fehler** (zzgl. reiner Trennzeichenfehler `pureSeparatorErrors`).
+6. **Sonderregel letztes angefangenes Wort:** Nur wenn `endedInWord === true` (letztes getipptes Zeichen ist ein Wortzeichen) **und** `!isTextCompleted`: Fehler im letzten Wort zählen **nicht** (Markierung `.typed-error-last-word` / Überstrich), und `correctedTypedText` wird exakt vor dem ersten Fehler in diesem Wort abgeschnitten.
 
 **Bei jeder Änderung an `evaluation.js`:** `node test.js` ausführen und bei Bedarf neue Testfälle ergänzen.
 
@@ -76,6 +80,7 @@ Modifizierte **Levenshtein-Distanz** (`calculatePrefixDiff()`) + **Union-Find** 
 - **Klassen-Reihenfolge:** Display/Positioning → Flex/Grid → Sizing → Spacing (`m*`, `p*`) → Typography → Background → Border/Radius → Effects/Transitions → Modifiers (`hover:`, `focus:`, `peer-checked:`, `file:`) → Custom/Print (`no-print`, `print-only`, `pre-wrap`).
 - **Neue Tailwind-Klassen:** Da nicht immer ein Watcher läuft, müssen neu verwendete Utility-Klassen per Neukompilierung (siehe Befehle) in `style.css` landen – sonst wirken sie nicht.
 - **`hidden` vs. `inline-flex`:** `.inline-flex` steht in `style.css` nach `.hidden`. Beide dürfen **nie gleichzeitig** im HTML stehen; per JS gegeneinander umschalten (z. B. `#btn-early-finish`).
+- **Fehlerfarben am Bildschirm:** `.typed-error` Rot (`#fecaca`/`#7f1d1d`, unterstrichen), `.typed-error-last-word` Gelb (`#fde68a`/`#78350f`, Überstrich) – unterscheidbar auch über die Helligkeit.
 - **Druck (`@media print`):** Für Schwarz-Weiß optimiert (keine farbigen Hintergründe; `.typed-error` fett + unterstrichen; `.typed-error-last-word` fett + Überstrich). Neue UI-Elemente, die nicht auf den Ausdruck gehören, bekommen `no-print`.
 
 ## 6. Releases, neue Seiten & Git

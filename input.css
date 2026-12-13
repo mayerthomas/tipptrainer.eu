@@ -17,25 +17,26 @@
     word-wrap: break-word;
 }
 
-/* Visuelle Hervorhebung für fehlerhafte Eingaben (Substitution / Insertion) */
+/* Visuelle Hervorhebung für fehlerhafte Eingaben (Substitution / Insertion / Auslassung) */
 .typed-error {
-    background-color: #fca5a5;
+    background-color: #fecaca;
     color: #7f1d1d;
     text-decoration: underline;
     text-decoration-style: solid;
     text-underline-offset: 3px;
     text-decoration-skip-ink: none;
-    border-radius: 2px;
+    border-radius: 3px;
 }
 
-/* Visuelle Hervorhebung für das fehlerhafte letzte Wort (Überstrich) */
+/* Visuelle Hervorhebung für das fehlerhafte letzte Wort (Überstrich, zählt nicht als Fehler).
+   Gelb statt Rot/Grün: unterscheidet sich auch in der Helligkeit deutlich von .typed-error */
 .typed-error-last-word {
-    background-color: #00a63e;
-    color: #7f1d1d;
+    background-color: #fde68a;
+    color: #78350f;
     text-decoration: overline;
     text-decoration-style: solid;
     text-decoration-skip-ink: none;
-    border-radius: 2px;
+    border-radius: 3px;
 }
 
 
@@ -72,16 +73,20 @@
         padding: 0 !important;
     }
 
-    /* Meta-Daten (Name, Klasse, Datum) Layout für den Druck */
+    /* Meta-Zeile (Name · Klasse · Datum · Vorlage) für den Druck */
     .print-meta {
-        display: flex !important;
-        justify-content: space-between !important;
-        margin-bottom: 1rem !important;
-        padding: 0.5rem !important;
-        background: none !important;
+        margin: 0 0 1rem 0 !important;
+        font-size: 0.95rem !important;
+        color: #000 !important;
     }
-    .print-meta div span:first-child { font-size: 0.65rem; }
-    .print-meta div span:last-child { font-size: 0.95rem; font-weight: bold; }
+
+    /* Karten der Auswertung ohne Schatten und Rahmen drucken */
+    #result-section > div {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin-bottom: 1rem !important;
+    }
 
     /* Statistik-Boxen (Anschläge, Fehler, etc.) Layout für den Druck */
     .print-stats {
