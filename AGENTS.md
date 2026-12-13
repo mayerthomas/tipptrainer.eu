@@ -20,7 +20,7 @@ Sprache im Projekt: Deutsch (UI-Texte, Code-Kommentare, Commit-Messages, Doku).
 
 ## 2. Architektur & Dateistruktur
 
-**Trennung Webroot ↔ Entwicklung:** Alles, was auf den Webserver gehört, liegt in `public/` (Deployment: Inhalt von `public/` per FTP ins Hauptverzeichnis der Domain bei Netcup). Im Projekt-Hauptordner liegen nur Entwicklungsdateien (`input.css`, `test.js`, `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`) sowie die Kompatibilitäts-Datei `config.js` (nur `APP_VERSION`, siehe Abschnitt 6) – diese dürfen nie nach `public/`. Neue Seiten, Skripte, Bilder und Vorlagen gehören nach `public/`.
+**Trennung Webroot ↔ Entwicklung:** Alles, was auf den Webserver gehört, liegt in `public/` (Deployment: Inhalt von `public/` per FTP ins Hauptverzeichnis der Domain bei Netcup). Im Projekt-Hauptordner liegen nur Entwicklungsdateien (`input.css`, `test.js`, `README.md`, `LICENSE`, `AGENTS.md`, `CLAUDE.md`, `.gitignore`) – diese dürfen nie nach `public/`. Neue Seiten, Skripte, Bilder und Vorlagen gehören nach `public/`.
 
 Webroot `public/`:
 - `index.html` – **Single Page Application:** Setup-Formular (`#setup-section`), Testbereich (`#test-section`), Auswertung (`#result-section`), Bestätigungs-Modal (`#confirm-modal`).
@@ -88,6 +88,5 @@ Modifizierte **Levenshtein-Distanz** (`calculatePrefixDiff()`) + **Union-Find** 
 - Öffentliches Repo: `https://github.com/mayerthomas/tipptrainer.eu`, Branch `main`. `.agents/` und `.claude/settings.local.json` sind per `.gitignore` ausgeschlossen. `AGENTS.md` (Projektregeln für KI-Assistenten) und `CLAUDE.md` (importiert nur `@AGENTS.md`) werden mitveröffentlicht.
 - **Versionsänderung:**
   1. `APP_VERSION` in `public/config.js` aktualisieren.
-  2. `APP_VERSION` in der Kompatibilitäts-Datei `config.js` im Hauptordner auf denselben Wert setzen (wird nur von der automatischen Update-Prüfung alter Installationen ≤ 1.1.0 gelesen; nie nach `public/`, nie hochladen; kann nach einer Übergangszeit entfallen).
-  3. Git-Tag auf `main`: `git tag -a vX.Y.Z -m "Version X.Y.Z"`.
+  2. Git-Tag auf `main`: `git tag -a vX.Y.Z -m "Version X.Y.Z"`.
 - **Neue HTML-Unterseiten (in `public/`):** eigener `<title>` und eigene `<meta name="description">`, `#app-header` und `#app-footer` einbinden, in `sitemap.xml` ergänzen.
