@@ -9,7 +9,7 @@
  */
 
 const APP_NAME = "tipptrainer.eu";
-const APP_VERSION = "1.1.0";
+const APP_VERSION = "2.0.0";
 const APP_YEAR = "2026";
 
 // GitHub-Repository für die manuelle Update-Prüfung auf appinfos.html

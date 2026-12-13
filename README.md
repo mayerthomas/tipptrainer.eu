@@ -111,7 +111,7 @@ Da es sich um eine rein statische Webanwendung handelt, wird keine Datenbank und
 4. **Auf eigenem Webspace bereitstellen:**
    * In `public/config.js` die eigenen Impressumsdaten (`IMPRESSUM`) eintragen.
    * Den **Inhalt** des Ordners `public/` (nicht den Ordner selbst und keine anderen Projektdateien) per FTP/SFTP in das Hauptverzeichnis der Domain hochladen.
-   * Hinweis für Updates von Versionen vor 1.2.0: Die Dateien lagen bisher direkt im Projekt-Hauptordner. Wer per `git pull` direkt aus dem Repository ausliefert, muss das Webroot des Servers auf `public/` umstellen.
+   * Hinweis für Updates von Versionen vor 2.0.0: Die Dateien lagen bisher direkt im Projekt-Hauptordner. Wer per `git pull` direkt aus dem Repository ausliefert, muss das Webroot des Servers auf `public/` umstellen.
 
 ---
 
