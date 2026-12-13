@@ -10,7 +10,7 @@
 
 **tipptrainer.eu** wurde speziell für den Einsatz im Schulunterricht (Übungen sowie benotete Leistungsnachweise / Abschriften) entwickelt. Die Anwendung kombiniert eine ablenkungsfreie, layoutstabile Benutzeroberfläche mit einer präzisen, prüfungskonformen Fehlerauswertung und kompromisslosem Datenschutz.
 
-* 🔒 **100 % Datenschutzkonform (Zero-Server-Data):** Alle Eingaben (Vorname, Nachname, Klasse, getippter Text und Auswertung) werden ausschließlich lokal im flüchtigen Arbeitsspeicher (RAM) des Browsers verarbeitet. Es gibt keine Datenbank, kein Tracking, keine Cookies und keine Datenübertragung an externe Server.
+* 🔒 **100 % Datenschutzkonform (Zero-Server-Data):** Alle Eingaben (Vorname, Nachname, Klasse, getippter Text und Auswertung) werden ausschließlich lokal im flüchtigen Arbeitsspeicher (RAM) des Browsers verarbeitet. Es gibt keine Datenbank, kein Tracking, keine Cookies und keine Datenübertragung an externe Server. Auch eine automatische Update-Prüfung im Hintergrund gibt es nicht – sie lässt sich nur manuell per Button auf `appinfos.html` auslösen.
 * ⚖️ **Prüfungskonforme Fehlerauswertung:** Intelligenter Vergleichsalgorithmus auf Basis einer modifizierten Levenshtein-Distanz und Union-Find-Wortgruppierung – exakt abgestimmt auf schulische Bewertungsmaßstäbe.
 * 🛡️ **Integrierter Anti-Cheat-Schutz:** Technische Sperre gegen Copy & Paste (`onpaste`), Drag & Drop (`ondrop`), Textmarkierung sowie Manipulationen über die Browser-Konsole.
 * 🎯 **Fokus-Modus ohne Layout-Shifts:** Bereits getippter Text wird dezent ausgeblendet, das aktuelle Zeichen farbig hervorgehoben und der Vorlagentext scrollt automatisch und ruckelfrei mit.
@@ -64,7 +64,7 @@ Alle standort- und projektspezifischen Einstellungen werden zentral in einer ein
   * `APP_NAME`: Name der Anwendung (Standard: `"tipptrainer.eu"`).
   * `APP_VERSION`: Aktuelle Programmversion (wird automatisch im Footer sowie auf dem Ausdruck angezeigt).
   * `APP_YEAR`: Erscheinungs-/Copyright-Jahr im Footer.
-  * `CHECK_FOR_UPDATES`: Schaltet die automatische Update-Prüfung ein (`true`) oder aus (`false`). Ist sie aktiviert, gleicht die App einmal pro Sitzung die lokale Version mit dem GitHub-Repository (`GITHUB_REPO`) ab und zeigt bei verfügbaren Updates ein dezentes rotes Ausrufezeichen im Footer sowie einen Hinweisbanner unter `appinfos.html` an.
+  * `GITHUB_REPO`: Repository für die manuelle Update-Prüfung (Standard: `"mayerthomas/tipptrainer.eu"`). Die Prüfung läuft nie automatisch, sondern nur, wenn auf `appinfos.html` der Button „Jetzt auf Updates prüfen“ angeklickt wird. Dann vergleicht die App die lokale `APP_VERSION` mit der `config.js` im Repository und zeigt das Ergebnis direkt unter dem Button an.
 * **Impressums- & Kontaktdaten (`IMPRESSUM`):**
   * `institution`: Name der Schule, Behörde oder des Betreibers.
   * `name`: Vor- und Nachname der verantwortlichen Person.
@@ -97,6 +97,12 @@ Da es sich um eine rein statische Webanwendung handelt, wird keine Datenbank und
      npx serve .
      ```
    * Anschließend im Browser `http://localhost:8080` aufrufen.
+3. **Design anpassen (optional):**
+   * Die fertig kompilierte `style.css` liegt im Repository – für den Betrieb ist kein Build-Schritt nötig.
+   * Wer Tailwind-Klassen im HTML/JS oder Regeln in `input.css` ändert, kompiliert `style.css` mit der eigenständigen [Tailwind-CLI](https://github.com/tailwindlabs/tailwindcss/releases) (v4.3.5, z. B. `tailwindcss-windows-x64.exe`) neu – ganz ohne Node.js/npm:
+     ```bash
+     tailwindcss-windows-x64.exe -i ./input.css -o ./style.css --watch --minify
+     ```
 
 ---
 

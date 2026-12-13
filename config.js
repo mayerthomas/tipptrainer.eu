@@ -12,8 +12,8 @@ const APP_NAME = "tipptrainer.eu";
 const APP_VERSION = "1.1.0";
 const APP_YEAR = "2026";
 
-// Automatische Versionsprüfung auf GitHub (für selbst gehostete Instanzen)
-const CHECK_FOR_UPDATES = true;
+// GitHub-Repository für die manuelle Update-Prüfung auf appinfos.html
+// (es findet KEINE automatische Prüfung im Hintergrund statt)
 const GITHUB_REPO = "mayerthomas/tipptrainer.eu";
 
 // Kontaktdaten für Impressum & Datenschutz (impressum-datenschutz.html)
@@ -103,10 +103,7 @@ const headerHTML = `
 const footerHTML = `
     <div class="flex flex-col md:flex-row items-center justify-center gap-2 mt-4 text-center text-sm text-sky-600 no-print">
         <a href="index.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">Startseite</a>
-        <a href="appinfos.html" class="inline-flex items-center pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">
-            <span>App-Version ${APP_VERSION} &copy; ${APP_YEAR}</span>
-            <span id="update-badge" class="hidden items-center justify-center w-4 h-4 ml-1 text-[10px] font-bold text-white bg-red-600 rounded-full" title="Neue Version auf GitHub verfügbar!">!</span>
-        </a>
+        <a href="appinfos.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">App-Version ${APP_VERSION} &copy; ${APP_YEAR}</a>
         <a href="impressum-datenschutz.html" class="pl-2 pr-2 bg-gray-200 rounded-full transition-colors hover:text-sky-800 hover:bg-gray-300">Impressum & Datenschutz</a>
     </div>
 
@@ -154,9 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
     }
 
-    // 4. Optionaler Update-Check gegen GitHub
-    if (CHECK_FOR_UPDATES) {
-        checkGitHubVersion();
+    // 4. Manuelle Update-Prüfung (nur auf appinfos.html, nur per Klick)
+    const updateButton = document.getElementById('btn-check-update');
+    if (updateButton) {
+        updateButton.addEventListener('click', checkForUpdatesManually);
     }
 });
 
@@ -179,58 +177,49 @@ function isNewerVersion(localVersion, remoteVersion) {
 }
 
 /**
- * Blendet das rote Ausrufezeichen im Footer sowie das Banner auf appinfos.html ein.
+ * Prüft ausschließlich auf ausdrücklichen Klick (Button #btn-check-update auf appinfos.html),
+ * ob im GitHub-Repository eine neuere APP_VERSION vorliegt. Es wird nichts gespeichert
+ * (kein localStorage/sessionStorage) und es werden keine Cookies oder Referrer gesendet.
  */
-function showUpdateNotification(latestVersion) {
-    const badge = document.getElementById('update-badge');
-    if (badge) {
-        badge.classList.remove('hidden');
-        badge.classList.add('inline-flex');
-        badge.title = `Neue Version ${latestVersion} auf GitHub verfügbar!`;
-    }
+function checkForUpdatesManually() {
+    const button = document.getElementById('btn-check-update');
+    const status = document.getElementById('update-status');
+    if (!button || !status) return;
 
-    const banner = document.getElementById('update-banner');
-    const versionText = document.getElementById('update-version-text');
-    if (banner && versionText) {
-        versionText.textContent = latestVersion;
-        banner.classList.remove('hidden');
-    }
-}
+    const showStatus = (html, colorClass) => {
+        status.classList.remove('hidden', 'text-gray-600', 'text-green-600', 'text-red-600');
+        status.classList.add(colorClass);
+        status.innerHTML = html;
+    };
 
-/**
- * Prüft einmal pro Browser-Sitzung über GitHub, ob eine neuere APP_VERSION vorliegt.
- */
-function checkGitHubVersion() {
-    try {
-        const cachedVersion = sessionStorage.getItem('tipptrainer_latest_version');
-        if (cachedVersion) {
-            if (isNewerVersion(APP_VERSION, cachedVersion)) {
-                showUpdateNotification(cachedVersion);
+    button.disabled = true;
+    showStatus('Prüfe auf neue Version …', 'text-gray-600');
+
+    fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/config.js`, {
+        cache: 'no-store',
+        credentials: 'omit',
+        referrerPolicy: 'no-referrer'
+    })
+        .then(response => {
+            if (!response.ok) throw new Error("GitHub-Abfrage fehlgeschlagen");
+            return response.text();
+        })
+        .then(text => {
+            const match = text.match(/const\s+APP_VERSION\s*=\s*["']([^"']+)["']/);
+            if (!match || !match[1]) throw new Error("Versionsnummer nicht gefunden");
+            const latestVersion = match[1].trim();
+            if (isNewerVersion(APP_VERSION, latestVersion)) {
+                showStatus(`<strong>Update verfügbar:</strong> Version ${latestVersion} (installiert: ${APP_VERSION}). <a href="https://github.com/${GITHUB_REPO}" target="_blank" rel="noopener noreferrer" class="font-semibold hover:underline">Jetzt auf GitHub ansehen &rarr;</a>`, 'text-red-600');
+            } else {
+                showStatus(`Sie verwenden die aktuelle Version (${APP_VERSION}).`, 'text-green-600');
             }
-            return;
-        }
-
-        fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/config.js`)
-            .then(response => {
-                if (!response.ok) throw new Error("GitHub-Abfrage fehlgeschlagen");
-                return response.text();
-            })
-            .then(text => {
-                const match = text.match(/const\s+APP_VERSION\s*=\s*["']([^"']+)["']/);
-                if (match && match[1]) {
-                    const latestVersion = match[1].trim();
-                    sessionStorage.setItem('tipptrainer_latest_version', latestVersion);
-                    if (isNewerVersion(APP_VERSION, latestVersion)) {
-                        showUpdateNotification(latestVersion);
-                    }
-                }
-            })
-            .catch(() => {
-                // Lautlos ignorieren (z. B. wenn offline oder durch Schul-Firewall blockiert)
-            });
-    } catch (e) {
-        // Ignorieren, falls sessionStorage deaktiviert ist
-    }
+        })
+        .catch(() => {
+            showStatus('Die Prüfung ist fehlgeschlagen (z. B. offline oder durch eine Firewall blockiert). Bitte später erneut versuchen.', 'text-red-600');
+        })
+        .finally(() => {
+            button.disabled = false;
+        });
 }
 
 console.log(`${APP_NAME} gestartet - Version ${APP_VERSION}`);

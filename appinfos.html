@@ -27,16 +27,6 @@
         <div id="app-header"></div>
 
         <!-- ==========================================
-             UPDATE-BENACHRICHTIGUNG (wird bei neuer Version via config.js eingeblendet)
-             ========================================== -->
-        <div id="update-banner" class="hidden mb-6 p-4 text-sm text-red-800 bg-red-50 border border-red-300 rounded-xl shadow-sm no-print">
-            <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-                <span><strong>Update verfügbar:</strong> Eine neue Programmversion (<span id="update-version-text" class="font-bold"></span>) steht bereit!</span>
-                <a href="https://github.com/mayerthomas/tipptrainer.eu" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1 font-semibold text-white bg-red-600 rounded-lg transition-colors hover:bg-red-700">Jetzt auf GitHub ansehen &rarr;</a>
-            </div>
-        </div>
-
-        <!-- ==========================================
              HAUPTINHALT: PROGRAMMFUNKTIONEN & INFOS
              ========================================== -->
         <section class="mb-6 p-6 md:p-10 bg-white border border-gray-300 rounded-xl shadow-sm">
@@ -96,6 +86,17 @@
                     <p class="mt-2 text-sm">
                         Der Quellcode von tipptrainer.eu ist öffentlich auf <a href="https://github.com/mayerthomas/tipptrainer.eu" target="_blank" rel="noopener noreferrer" class="text-sky-600 hover:underline">GitHub</a> verfügbar. Dort finden Lehrkräfte, Schulen und Systembetreuer alle technischen Informationen, um das Programm bei Bedarf auf einem eigenen Schulserver bereitzustellen und individuell anzupassen.
                     </p>
+                </div>
+
+                <div class="no-print">
+                    <h3 class="font-semibold text-gray-600">8. Programmversion & Update-Prüfung</h3>
+                    <p class="mt-2 text-sm">
+                        tipptrainer.eu prüft <strong>nicht</strong> automatisch im Hintergrund, ob eine neuere Version verfügbar ist. Über den folgenden Button kannst du die Prüfung bei Bedarf selbst starten. Erst dann ruft dein Browser einmalig die aktuelle Versionsnummer von GitHub (<code>raw.githubusercontent.com</code>) ab; dabei wird technisch bedingt deine IP-Adresse an GitHub übermittelt. Eingegebene Namen, Texte oder Ergebnisse werden nie übertragen, und das Ergebnis wird nicht gespeichert.
+                    </p>
+                    <div class="flex flex-col md:flex-row items-center gap-3 mt-4">
+                        <button type="button" id="btn-check-update" class="shrink-0 px-4 py-2 text-sm font-medium text-white bg-sky-600 rounded-lg transition-colors hover:bg-sky-700 disabled:cursor-wait disabled:opacity-50">Jetzt auf Updates prüfen</button>
+                        <p id="update-status" class="hidden text-sm" role="status" aria-live="polite"></p>
+                    </div>
                 </div>
 
             </div>
