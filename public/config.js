@@ -9,7 +9,7 @@
  */
 
 const APP_NAME = "tipptrainer.eu";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.0.1";
 const APP_YEAR = "2026";
 
 // GitHub-Repository für die manuelle Update-Prüfung auf appinfos.html
@@ -199,7 +199,7 @@ function checkForUpdatesManually() {
     button.disabled = true;
     showStatus('Prüfe auf neue Version …', 'text-slate-600');
 
-    fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/config.js`, {
+    fetch(`https://raw.githubusercontent.com/${GITHUB_REPO}/main/public/config.js`, {
         cache: 'no-store',
         credentials: 'omit',
         referrerPolicy: 'no-referrer'

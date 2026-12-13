@@ -55,6 +55,7 @@ Das Projekt verzichtet bewusst auf komplexe Frameworks oder serverseitige Abhän
 │   └── sitemap.xml                  # Sitemap für Suchmaschinen
 ├── input.css                        # Tailwind-Eingabe-CSS & Custom-Regeln (inkl. @media print)
 ├── test.js                          # Unit-Tests für evaluation.js (ausführbar via: node test.js)
+├── config.js                        # Nur APP_VERSION – für die Update-Prüfung alter Versionen (≤ 1.1.0), nicht hochladen
 ├── AGENTS.md / CLAUDE.md            # Projektregeln für KI-Assistenten
 ├── README.md
 └── LICENSE
