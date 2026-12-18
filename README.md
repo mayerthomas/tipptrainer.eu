@@ -22,7 +22,8 @@
 
 ### 1. Flexible Textauswahl & Einstellbare Dauer
 * **Integrierte Vorlagen:** 46 direkt wählbare Übungstexte – unterteilt in aufbauende **Lektionen (01–24)**, gezielte **Wortübungen** (Silben, Vorsilben, Endungen, Abkürzungen, Fremdwörter, Englisch) sowie aktuelle **freie Sachtexte** (KI, Klimawandel, Datenschutz, Raumfahrt u. v. m.).
-* **Eigener Datei-Upload:** Lehrkräfte oder Schüler können beliebige eigene `.txt`-Dateien (UTF-8 sowie Windows-ANSI / Windows-1252) direkt von ihrem Gerät laden.
+* **Eigener Datei-Upload:** Lehrkräfte oder Schüler können beliebige eigene `.txt`-Dateien (UTF-8 sowie Windows-ANSI / Windows-1252) direkt von ihrem Gerät laden. Die Datei wird dabei ausschließlich lokal im Browser gelesen.
+* **Vorschau vor dem Start:** Sowohl bei Vorlagen als auch bei eigenen Dateien zeigt eine kleine Vorschau die ersten drei Zeilen des Textes. Leere oder zu große Dateien werden dort bereits vor dem Start gemeldet.
 * **Zeiteinstellung:** Stufenlos einstellbare Abschreibdauer bis zu 20 Minuten (Countdown startet erst mit dem ersten Tastenanschlag).
 
 ### 2. Intelligente Auswertungslogik nach Prüfungsstandard

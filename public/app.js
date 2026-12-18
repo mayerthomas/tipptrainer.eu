@@ -63,6 +63,7 @@ const durationSlider = document.getElementById('duration-slider');
 const durationDisplay = document.getElementById('duration-display');
 const durationChips = document.querySelectorAll('.duration-chip');
 const templatePreview = document.getElementById('template-preview');
+const filePreview = document.getElementById('file-preview');
 const typingArea = document.getElementById('typing-area');
 const originalTextDisplay = document.getElementById('original-text-display');
 const timerDisplay = document.getElementById('timer-display');
@@ -119,6 +120,55 @@ radioSources.forEach(radio => {
 templateSelect.addEventListener('change', updateTemplatePreview);
 
 let previewRequestId = 0;
+const FILE_PREVIEW_EMPTY = 'Noch keine Datei ausgewählt.';
+
+/**
+ * Bereitet einen Text für die Vorschau-Boxen auf: Leerraum zusammenfassen und großzügig
+ * kürzen; die sichtbare Länge (3 Zeilen) begrenzt line-clamp-3 per CSS.
+ */
+function formatPreview(text) {
+    const compact = text.replace(/\s+/g, ' ').trim();
+    return compact.length > 300 ? compact.slice(0, 300) + ' …' : compact;
+}
+
+/**
+ * Setzt die Dateiauswahl samt Vorschau zurück (z. B. nach einer abgelehnten Datei).
+ */
+function clearFileInput() {
+    fileInput.value = "";
+    filePreview.textContent = FILE_PREVIEW_EMPTY;
+}
+
+// Vorschau der eigenen Datei: wird ausschließlich lokal im Browser gelesen (keine Übertragung)
+let fileReadId = 0;
+fileInput.addEventListener('change', () => {
+    const readId = ++fileReadId;
+    const file = fileInput.files[0];
+    if (!file) {
+        filePreview.textContent = FILE_PREVIEW_EMPTY;
+        return;
+    }
+    if (file.size === 0) {
+        filePreview.textContent = 'Die ausgewählte Datei ist leer.';
+        return;
+    }
+    if (file.size > MAX_TEXT_LENGTH * 4) {
+        filePreview.textContent = `Die Datei ist zu groß (max. ${MAX_TEXT_LENGTH.toLocaleString('de-DE')} Zeichen).`;
+        return;
+    }
+    filePreview.textContent = 'Vorschau wird geladen …';
+    const reader = new FileReader();
+    reader.onload = (evt) => {
+        if (readId !== fileReadId) return;
+        const text = formatPreview(decodeBuffer(evt.target.result));
+        filePreview.textContent = text.length > 0 ? text : 'Die ausgewählte Datei enthält keinen Text.';
+    };
+    reader.onerror = () => {
+        if (readId !== fileReadId) return;
+        filePreview.textContent = 'Vorschau nicht verfügbar.';
+    };
+    reader.readAsArrayBuffer(file);
+});
 
 /**
  * Lädt die gewählte Vorlage (gleicher Server, kein Drittanbieter) und zeigt die
@@ -136,8 +186,7 @@ function updateTemplatePreview() {
         })
         .then(buffer => {
             if (requestId !== previewRequestId) return;
-            const text = decodeBuffer(buffer).replace(/\s+/g, ' ').trim();
-            templatePreview.textContent = text.length > 160 ? text.slice(0, 160) + ' …' : text;
+            templatePreview.textContent = formatPreview(decodeBuffer(buffer));
         })
         .catch(() => {
             if (requestId !== previewRequestId) return;
@@ -214,12 +263,12 @@ function startAppWithBuffer(buffer) {
     // Größen- und Inhaltsprüfung der Textvorlage
     if (cleanedText.length === 0) {
         alert("Die ausgewählte Datei enthält keinen Text.");
-        fileInput.value = "";
+        clearFileInput();
         return;
     }
     if (cleanedText.length > MAX_TEXT_LENGTH) {
         alert(`Die ausgewählte Textvorlage ist zu lang (${cleanedText.length.toLocaleString('de-DE')} Zeichen). Maximal erlaubt sind ${MAX_TEXT_LENGTH.toLocaleString('de-DE')} Zeichen.`);
-        fileInput.value = "";
+        clearFileInput();
         return;
     }
 
@@ -305,12 +354,12 @@ setupForm.addEventListener('submit', (e) => {
         if (!file) return;
         if (file.size === 0) {
             alert("Die ausgewählte Datei ist leer.");
-            fileInput.value = "";
+            clearFileInput();
             return;
         }
         if (file.size > MAX_TEXT_LENGTH * 4) {
             alert(`Die ausgewählte Datei ist zu groß. Maximal erlaubt sind ${MAX_TEXT_LENGTH.toLocaleString('de-DE')} Zeichen.`);
-            fileInput.value = "";
+            clearFileInput();
             return;
         }
         currentSourceLabel = file.name;
