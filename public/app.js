@@ -53,9 +53,8 @@ const resultSection = document.getElementById('result-section');
 // Formular & Dateiauswahl
 const setupForm = document.getElementById('setup-form');
 const radioSources = document.querySelectorAll('input[name="text-source"]');
-const templateSelectContainer = document.getElementById('template-select-container');
+const sourcePanels = document.querySelectorAll('[data-source-panel]');
 const templateSelect = document.getElementById('template-select');
-const fileUploadContainer = document.getElementById('file-upload-container');
 const fileInput = document.getElementById('file-input');
 
 // Dauer & UI
@@ -99,20 +98,16 @@ templateFiles.forEach((file) => {
     templateSelect.appendChild(option);
 });
 
-// Toggle zwischen Datei-Upload und Vorlagen-Auswahl
+// Toggle zwischen Datei-Upload und Vorlagen-Auswahl: Alle Elemente mit data-source-panel
+// (Auswahl links, Vorschau rechts) werden passend zur gewählten Quelle ein- bzw. ausgeblendet
 radioSources.forEach(radio => {
     radio.addEventListener('change', () => {
         const source = document.querySelector('input[name="text-source"]:checked').value;
-        if (source === 'upload') {
-            fileUploadContainer.classList.remove('hidden');
-            templateSelectContainer.classList.add('hidden');
-            fileInput.required = true;
-        } else {
-            fileUploadContainer.classList.add('hidden');
-            templateSelectContainer.classList.remove('hidden');
-            fileInput.required = false;
-            updateTemplatePreview();
-        }
+        sourcePanels.forEach(panel => {
+            panel.classList.toggle('hidden', panel.dataset.sourcePanel !== source);
+        });
+        fileInput.required = source === 'upload';
+        if (source === 'template') updateTemplatePreview();
     });
 });
 
@@ -124,11 +119,11 @@ const FILE_PREVIEW_EMPTY = 'Noch keine Datei ausgewählt.';
 
 /**
  * Bereitet einen Text für die Vorschau-Boxen auf: Leerraum zusammenfassen und großzügig
- * kürzen; die sichtbare Länge (3 Zeilen) begrenzt line-clamp-3 per CSS.
+ * kürzen; die sichtbare Länge (5 Zeilen) begrenzt line-clamp-5 per CSS.
  */
 function formatPreview(text) {
     const compact = text.replace(/\s+/g, ' ').trim();
-    return compact.length > 300 ? compact.slice(0, 300) + ' …' : compact;
+    return compact.length > 500 ? compact.slice(0, 500) + ' …' : compact;
 }
 
 /**
